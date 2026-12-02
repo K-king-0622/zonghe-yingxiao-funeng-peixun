@@ -128,15 +128,19 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .todo-range b{color:var(--text)}
 .todo-count{margin-left:auto;font-size:11.5px;color:var(--text-muted)}
 .todo-count b{color:var(--primary);font-size:14px}
-.todo-list{padding:6px 8px}
-.todo-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .12s}
+.todo-list{padding:6px 8px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.todo-list::-webkit-scrollbar{width:7px}
+.todo-list::-webkit-scrollbar-track{background:transparent}
+.todo-list::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:6px}
+.todo-list::-webkit-scrollbar-thumb:hover{background:var(--text-light)}
+.todo-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .12s}
 .todo-item:hover{background:var(--surface-2)}
 .todo-item+.todo-item{border-top:1px solid var(--border)}
-.td-brand{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:5px;flex:0 0 auto;min-width:52px;text-align:center}
-.td-title{font-size:12.5px;font-weight:600;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.td-meta{font-size:11px;color:var(--text-muted);flex:0 0 auto;white-space:nowrap}
-.td-date{font-size:11px;color:var(--text);flex:0 0 auto;font-variant-numeric:tabular-nums}
-.td-status{font-size:10px;font-weight:600;padding:1px 7px;border-radius:20px;flex:0 0 auto;white-space:nowrap}
+.td-brand{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:5px;flex:0 0 auto;min-width:52px;text-align:center;margin-top:1px}
+.td-title{font-size:12.5px;font-weight:600;flex:1;min-width:120px;white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+.td-meta{font-size:11px;color:var(--text-muted);flex:0 0 132px;white-space:normal;line-height:1.45;margin-top:1px}
+.td-date{font-size:11px;color:var(--text);flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.td-status{font-size:10px;font-weight:600;padding:1px 7px;border-radius:20px;flex:0 0 auto;white-space:nowrap;margin-top:1px}
 .todo-empty{padding:22px;text-align:center;color:var(--text-light);font-size:12.5px}
 .board-wrap{margin:13px 26px 34px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 .board-scroll{overflow-x:auto;overflow-y:hidden}
@@ -975,7 +979,7 @@ function renderTodo(){
     const days=diffDays(ev.start,ev.end)+1;const dateTxt=ev.start===ev.end?ev.start:(ev.start+' → '+ev.end);
     return `<div class="todo-item" data-edit="${ev.id}">
       <span class="td-brand" style="background:${b.soft};color:${b.text}">${esc(ev.brand)}</span>
-      <span class="td-title">${esc(ev.title)}${m?' <span style="color:var(--text-light);font-weight:400">· '+esc(m.name)+'</span>':''}</span>
+      <span class="td-title" title="${esc(ev.title+(m?' · '+m.name:''))}">${esc(ev.title)}${m?' <span style="color:var(--text-light);font-weight:400">· '+esc(m.name)+'</span>':''}</span>
       <span class="td-date">${dateTxt}${days>1?'（'+days+'天）':''}</span>
       <span class="td-meta">${esc([ev.location,ev.audience].filter(Boolean).join(' · ')||'—')}</span>
       <span class="td-status" style="background:${sm.bg};color:${sm.text}">${esc(tr(ev.status))}</span>
