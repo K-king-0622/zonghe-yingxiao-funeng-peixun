@@ -12,11 +12,11 @@
   --primary:#2563eb; --primary-soft:#eff6ff;
   --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
   --shadow-lg:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);
-  --brand-w:88px;
-  --label-w:178px;
-  --cat-w:122px;
-  --item-w:168px;
-  --label-total:556px;
+  --brand-w:72px;
+  --label-w:120px;
+  --cat-w:100px;
+  --item-w:140px;
+  --label-total:432px;
   --side-w:206px;
 }
 body.cat-hidden .head-label.cat-hd,
@@ -72,23 +72,53 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .field:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
 .search{width:160px}
 .label{font-size:11px;color:var(--text-muted);margin-right:-4px}
-/* 工具栏整体放大（覆盖元素上的内联尺寸） */
-.toolbar .btn{height:40px!important;padding:0 16px!important;font-size:14px!important;border-radius:9px!important}
-.toolbar .field{height:40px!important;padding:0 12px!important;font-size:14px!important;border-radius:9px!important}
-.toolbar .label{font-size:13px!important}
-.toolbar .sep{height:27px!important}
-.toolbar .search{width:180px!important}
-#zoomSel{width:120px!important}
-#statusFilter{width:124px!important}
-#phaseFilter{width:118px!important}
+/* 工具栏紧凑化为单行（覆盖元素上的内联尺寸） */
+.toolbar{flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto}
+.toolbar .btn{height:28px!important;padding:0 9px!important;font-size:11.5px!important;border-radius:6px!important}
+.toolbar .field{height:28px!important;padding:0 8px!important;font-size:11.5px!important;border-radius:6px!important}
+.toolbar .label{font-size:10px!important;white-space:nowrap}
+.toolbar .sep{height:18px!important}
+.toolbar .search{width:120px!important}
+#zoomSel{width:92px!important}
+#statusFilter{width:90px!important}
+#phaseFilter{width:88px!important}
 .stats{display:flex;gap:8px;margin:11px 26px 0;flex-wrap:wrap;align-items:center}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 13px;min-width:104px;box-shadow:var(--shadow)}
+.stat.stat-link{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.stat.stat-link:hover{border-color:var(--primary);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.stat.stat-link .lbl::after{content:" ›";color:var(--primary)}
 .stat .num{font-size:28px;font-weight:700;line-height:1.1}
 .stat .lbl{font-size:11.5px;color:var(--text-muted);margin-top:3px}
 .stat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:3px}
+/* ====== 月度看板（品牌 × 月份热力矩阵） ====== */
+.mboard-wrap{margin:13px 26px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.mboard-hd{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);flex-wrap:wrap}
+.mboard-hd b{font-size:13px;font-weight:700}
+.mboard-hint{font-size:11px;color:var(--text-muted)}
+.mboard-year{height:28px;padding:0 9px;font-size:12px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:inherit}
+.mboard-clear{height:28px;padding:0 12px;font-size:11.5px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--primary);cursor:pointer;font-weight:600}
+.mboard-clear:hover{background:var(--primary-soft)}
+.mboard-scroll{overflow-x:auto;padding:6px 12px 12px}
+.mboard{display:inline-block;min-width:100%}
+.mb-row{display:grid;grid-template-columns:72px repeat(12,minmax(46px,1fr));gap:3px;align-items:stretch;margin-top:3px}
+.mb-head .mb-cell{font-size:10.5px;color:var(--text-muted);font-weight:600;text-align:center;padding:5px 0 3px;background:transparent;border:0}
+.mb-head .mb-brand{color:var(--text-muted);text-align:left;padding-left:4px}
+.mb-brand{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:0 4px;min-height:34px;white-space:nowrap}
+.mb-brand i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.mb-cell{min-height:34px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-light);cursor:pointer;transition:transform .12s,box-shadow .12s;font-variant-numeric:tabular-nums}
+.mb-cell.has{cursor:pointer;color:#fff}
+.mb-cell:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.mb-cell.sel{outline:2px solid var(--primary);outline-offset:1px}
+.mb-cell.empty{cursor:default;opacity:.55}
+.mb-cell.empty:hover{transform:none;box-shadow:none}
+.mb-cell.cur{border-color:#f59e0b;border-width:2px}
 .stat-sop{background:linear-gradient(135deg,#fff7ed,#fef2f2);border:1px solid #fed7aa;border-radius:10px;padding:8px 14px;font-size:11.5px;color:#9a3412;box-shadow:var(--shadow);line-height:1.8;flex:1;min-width:280px}
 .stat-sop b{font-size:12.5px}
 .todo-wrap{margin:13px 26px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.todo-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.todo-col{min-width:0}
+.todo-col+.todo-col{border-left:1px solid var(--border)}
+.todo-col-hd b{font-size:13px}
 .todo-hd{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);flex-wrap:wrap}
 .todo-tabs{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden}
 .todo-tab{height:30px;padding:0 15px;border:0;background:var(--surface);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-muted);border-right:1px solid var(--border)}
@@ -98,7 +128,7 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .todo-range b{color:var(--text)}
 .todo-count{margin-left:auto;font-size:11.5px;color:var(--text-muted)}
 .todo-count b{color:var(--primary);font-size:14px}
-.todo-list{padding:6px 8px;max-height:250px;overflow:auto}
+.todo-list{padding:6px 8px}
 .todo-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .12s}
 .todo-item:hover{background:var(--surface-2)}
 .todo-item+.todo-item{border-top:1px solid var(--border)}
@@ -141,7 +171,7 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .work-cell.item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .work-empty{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-light)}
 .brand-head{height:30px;flex:0 0 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-bottom:1px solid var(--border)}
-.brand-cell{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:7px 0 0 10px;gap:1px;position:relative;border-bottom:1px solid var(--border)}
+.brand-cell{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px;position:relative;border-bottom:1px solid var(--border)}
 .bname{font-size:13.5px;font-weight:700;letter-spacing:.8px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .bname i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
 .model-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:center;gap:0;padding:9px 8px;border-bottom:0;cursor:pointer;overflow:hidden;position:relative}
@@ -170,6 +200,13 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .tline{position:absolute;top:0;bottom:0;width:0;pointer-events:auto}
 .tline-halo{position:absolute;top:0;bottom:0;left:-8px;width:16px;background:var(--tc);opacity:.13;cursor:help}
 .tline-bar{position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:var(--tc)}
+/* 当前时间节点（今天）：高亮虚线，贯穿整个时间轴 */
+.now-layer{position:absolute;left:var(--label-total);top:52px;right:0;bottom:0;pointer-events:none;z-index:4}
+.now-line{position:absolute;top:0;bottom:0;width:0}
+.now-line-dash{position:absolute;top:0;bottom:0;left:-1px;width:2px;background:repeating-linear-gradient(180deg,#f59e0b 0,#f59e0b 7px,transparent 7px,transparent 12px)}
+.now-tag{position:absolute;top:-22px;left:0;transform:translateX(-50%);background:#f59e0b;color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:5px;white-space:nowrap;box-shadow:var(--shadow)}
+.now-tag::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid #f59e0b}
+body.theme-dark .now-line-dash{background:repeating-linear-gradient(180deg,#fbbf24 0,#fbbf24 7px,transparent 7px,transparent 12px)}
 .gbar{position:absolute;z-index:5;height:40px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--brand-color);border-radius:7px;box-shadow:var(--shadow);display:flex;align-items:stretch;overflow:hidden;transition:box-shadow .15s;user-select:none}
 .gbar:hover{box-shadow:var(--shadow-lg);z-index:8}
 .gbar.dragging{z-index:9;box-shadow:var(--shadow-lg)}
@@ -236,14 +273,46 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);z-index:200;opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1!important;transform:translateX(-50%) translateY(0)!important}
 .toast-in{background:#1e293b;color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;box-shadow:var(--shadow-lg)}
+/* ====== 设置面板 & 主题偏好 ====== */
+.side-actions{display:flex;gap:6px;align-items:center}
+.side-ft .nav-item{height:36px;font-size:12.5px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.set-card{border:1px solid var(--border);border-radius:10px;padding:13px 14px;background:var(--surface-2)}
+.set-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.set-desc{font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:10px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:30px;height:30px;border-radius:8px;border:2px solid transparent;cursor:pointer;box-shadow:0 0 0 1px var(--border-strong);padding:0;transition:.12s}
+.swatch:hover{transform:translateY(-1px)}
+.swatch.on{border-color:var(--text);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--primary)}
+.set-inline{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:11.5px;color:var(--text-muted)}
+.set-inline input[type=color]{width:40px;height:30px;padding:2px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);cursor:pointer}
+.set-inline input[type=text]{width:92px;height:30px;border:1px solid var(--border-strong);border-radius:7px;padding:0 8px;background:var(--surface);font-size:11.5px;text-transform:uppercase}
+.set-card select{height:32px;border:1px solid var(--border-strong);border-radius:7px;padding:0 8px;background:var(--surface);min-width:150px}
+body[data-font="small"]{font-size:12.5px}
+body[data-font="large"]{font-size:15.5px}
+body[data-font="small"] .toolbar .btn,body[data-font="small"] .toolbar .field{font-size:10.5px!important}
+body[data-font="large"] .toolbar .btn,body[data-font="large"] .toolbar .field{font-size:12.5px!important}
+.btn.primary{background:var(--primary)!important;border-color:var(--primary)!important}
+.todo-tab.active{background:var(--primary)!important}
+.linkbtn{color:var(--primary)!important}
+.topbar{background:var(--bg)!important}
+body.theme-dark .topbar{background:var(--bg)!important}
+body.theme-dark .sidebar,body.theme-dark .modal,body.theme-dark .todo-wrap,body.theme-dark .board-wrap,body.theme-dark .stat,body.theme-dark .gbar,body.theme-dark .m-card,body.theme-dark .head-label,body.theme-dark .label-col,body.theme-dark .hover-tip,body.theme-dark .todo-empty{background:var(--surface)!important;color:var(--text)!important}
+body.theme-dark .modal-hd,body.theme-dark .modal-ft,body.theme-dark .todo-hd{background:var(--surface-2)!important;border-color:var(--border)!important}
+body.theme-dark .tip,body.theme-dark .stat-sop{background:var(--surface-2)!important;color:var(--text-muted)!important;border-color:var(--border)!important}
+body.theme-dark input,body.theme-dark select,body.theme-dark textarea{background:var(--surface-2)!important;color:var(--text)!important;border-color:var(--border-strong)!important}
+body.theme-dark .btn:not(.primary):not(.gen):not(.danger){background:var(--surface-2)!important;color:var(--text)!important;border-color:var(--border-strong)!important}
+body.theme-dark .todo-tab:not(.active){background:var(--surface-2)!important;color:var(--text-muted)!important}
+body.theme-dark .month-cell.alt,body.theme-dark .months-head,body.theme-dark .months-sub{background:var(--surface-2)!important}
+body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!important}
 </style>
 </head>
-<body data-page-node-id="hXqFEnRBnGNyFQbojlxl90" pingfang="" sc","microsoft="" yahei","segoe="" ui",roboto,sans-serif;background:#f4f6fa;color:#1e293b;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased"="" style="box-sizing:border-box;margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,">
+<body data-page-node-id="hXqFEnRBnGNyFQbojlxl90" style="box-sizing:border-box;margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',Roboto,sans-serif">
 
 <aside data-page-node-id="kGdFKRhA4WN4NikmtOqhQU" class="sidebar" id="sidebar">
-  <div data-page-node-id="Jb09qHOeOH6BUH27BrwnCm" class="side-hd"><b data-page-node-id="p7trG3nWYO6knEvTwRP4Bx">培训管道目录</b><button data-page-node-id="Y6IMpyIH4xfmQCtELnxqDj" class="side-toggle" id="sideToggle" title="收起目录">‹</button></div>
+  <div data-page-node-id="Jb09qHOeOH6BUH27BrwnCm" class="side-hd"><b data-page-node-id="p7trG3nWYO6knEvTwRP4Bx" data-i18n="培训管道目录">培训管道目录</b><div data-page-node-id="0QsWJYUi2AVIYz6iE5NOZ6" class="side-actions"><button data-page-node-id="55PXb2WnESeS1XWnmPD68k" class="side-toggle" id="settingsBtn" title="设置" data-i18n-title="设置">⚙</button><button data-page-node-id="Y6IMpyIH4xfmQCtELnxqDj" class="side-toggle" id="sideToggle" title="收起目录" data-i18n-title="收起目录">‹</button></div></div>
   <nav data-page-node-id="bn4j1aFYoCPunIY0aGEi5y" class="side-nav" id="sideNav"></nav>
-  <div data-page-node-id="Re0WNZdgIaKNUnk8iDI9MQ" class="side-ft"></div>
+  <div data-page-node-id="Re0WNZdgIaKNUnk8iDI9MQ" class="side-ft"><button data-page-node-id="4sYb4vA0e7bAjyrXqTjCph" class="nav-item" id="settingsNavBtn"><i data-page-node-id="gdMSauRNXh8FfrAnMTdHn1" style="background:#64748b"></i><span data-page-node-id="EWpF637aoBiVx0X97GxoZe" data-i18n="设置">设置</span></button></div>
 </aside>
 <button data-page-node-id="wTffQeXJKHXR4dAjV6lqd5" class="side-open" id="sideOpen" title="展开目录">≡</button>
 
@@ -256,13 +325,16 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
       </div>
     </div>
   </div>
-  <div data-page-node-id="xt69bK8Zvt3a8JFtpAE1DD" class="toolbar" style="box-sizing:border-box;margin:0;padding:0;display:flex;align-items:center;gap:9px;margin-top:2px;flex-wrap:wrap">
+  
+</div>
+
+<div data-page-node-id="xt69bK8Zvt3a8JFtpAE1DD" class="toolbar" style="box-sizing:border-box;margin:0;padding:0;display:flex;align-items:center;gap:9px;margin-top:2px;flex-wrap:wrap">
     <button data-page-node-id="3FLv63d8DTituirRQBg0Al" class="btn gen" id="genBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#0d9488;font-weight:700;transition:.15s;white-space:nowrap;border-color:#0d9488;box-shadow:0 2px 8px rgba(13,148,136,.22)">按品牌车型 SOP 生成</button>
     <button data-page-node-id="stFCRcTT27pElqyILD9A7N" class="btn primary" id="addBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#2563eb;font-weight:700;transition:.15s;white-space:nowrap;border-color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.22)">手动添加滑块</button>
     <div data-page-node-id="bGUzbMfPWcRBZh0Zvq9SQw" class="sep" style="box-sizing:border-box;margin:0 2px;padding:0;width:1px;height:22px;background:#e6eaf0"></div>
     <button data-page-node-id="ee9LFGHMTvGLvEmNNq6YPy" class="btn" id="modelBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">车型管理</button>
-    <button class="btn" id="brandBtn" title="新增或删除车企品牌" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">＋ 新增品牌</button>
-    <button class="btn" id="workColsBtn" title="隐藏或显示左侧的工作事项两列">隐藏两列</button>
+    <button data-page-node-id="w6fpewNrBYlFjVzYvtNvDP" class="btn" id="brandBtn" title="新增或删除车企品牌" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">＋ 新增品牌</button>
+    <button data-page-node-id="o3BIFuw4dF9LU6OdGmME9s" class="btn" id="workColsBtn" title="隐藏或显示左侧的工作事项两列">显示L2、L3</button>
     <span data-page-node-id="MWqAR1BdwB64geHbsOHsAu" class="label" style="box-sizing:border-box;margin:0;padding:0;font-size:11px;color:#64748b;margin-right:-4px">时间密度</span>
     <select data-page-node-id="Zp3GGkKFc86GT3mOfcS7Ht" class="field" id="zoomSel" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:108px">
       <option data-page-node-id="QTcGWCM4X8b34eGY5ZD6EU" value="auto" selected="" style="box-sizing:border-box;margin:0;padding:0">适配窗口</option>
@@ -276,21 +348,32 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
     <button data-page-node-id="JkxhjT9kIpjeUIpIVgWJr1" class="btn" id="importBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导入表格</button>
     <button data-page-node-id="GYbzHynGGj6xmFDt57UtmH" class="btn" id="templateBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">模板</button>
     <button data-page-node-id="cIZxkRRYBr4l55mLhtJvpS" class="btn" id="exportBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导出</button>
+    <button data-page-node-id="SD8CD7pqCElGYeu9PgUzDC" class="btn" id="settingsBtn2" title="设置" data-i18n-title="设置">⚙ <span data-page-node-id="JKAkWxxLURxCoKE85S24as" data-i18n="设置">设置</span></button>
   </div>
-</div>
 
 <div data-page-node-id="W0u08bnOisGocJObIDNHVF" class="stats" id="statsBar" style="box-sizing:border-box;margin:13px 26px 0;padding:0;display:flex;gap:9px;flex-wrap:wrap;align-items:center"></div>
 
-<div data-page-node-id="cHsqz0JyVEy7z8kJz6onMX" class="todo-wrap" style="box-sizing:border-box;margin:13px 26px 0;padding:0;background:#ffffff;border:1px solid #e6eaf0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);overflow:hidden">
-  <div data-page-node-id="OXHyUpH1g8l6L4quFWZx3l" class="todo-hd" style="box-sizing:border-box;margin:0;padding:10px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e6eaf0;background:#f8fafc;flex-wrap:wrap">
-    <div data-page-node-id="beuGLeMR6Rt9Nn8dD4MuEc" class="todo-tabs" style="box-sizing:border-box;margin:0;padding:0;display:inline-flex;border:1px solid #d3dae4;border-radius:8px;overflow:hidden">
-      <button data-page-node-id="mBt8HJ4ExfpWZXueLR68qA" class="todo-tab active" data-scope="week" style="box-sizing:border-box;margin:0;padding:0 15px;font-family:inherit;font-size:12.5px;color:#fff;height:30px;border:0;background:#2563eb;cursor:pointer;font-weight:600;border-right:1px solid #e6eaf0">本周要做</button>
-      <button data-page-node-id="dpD7lEpOWZilPlrttrzjTB" class="todo-tab" data-scope="month" style="box-sizing:border-box;margin:0;padding:0 15px;font-family:inherit;font-size:12.5px;color:#64748b;height:30px;border:0;background:#ffffff;cursor:pointer;font-weight:600;border-right:0">本月要做</button>
-    </div>
-    <div data-page-node-id="Oh3EZQOJaW4Vi1azgCgxpB" class="todo-range" id="todoRange" style="box-sizing:border-box;margin:0;padding:0;font-size:11.5px;color:#64748b">—</div>
-    <div data-page-node-id="iWrA6UrTvouIU6FbphPS4O" class="todo-count" id="todoCount" style="box-sizing:border-box;margin:0;padding:0;margin-left:auto;font-size:11.5px;color:#64748b">—</div>
+<div data-page-node-id="Z43uhfHWKFejDJgZWUgHAY" class="mboard-wrap" id="mboardWrap">
+  <div data-page-node-id="WjkZvKa0KaAv7nldCGZF0x" class="mboard-hd">
+    <b data-page-node-id="CHQ2I8DwQj447EuHMMSrRr" data-i18n="月度看板">月度看板</b>
+    
+    <select data-page-node-id="KoTQ4lHIzgSWUc6oWnQ10i" class="field mboard-year" id="mboardYear" title="选择年份"></select>
+    <button data-page-node-id="1VFBnvbLCUHw96sAtf5nEq" class="btn mboard-clear" id="mboardClear" data-i18n="清除筛选" style="display:none">清除筛选</button>
   </div>
-  <div data-page-node-id="R8crVt9WiHUaj5Y8oWv8Ur" class="todo-list" id="todoList" style="box-sizing:border-box;margin:0;padding:6px 8px;max-height:250px;overflow:auto"></div>
+  <div data-page-node-id="A3vn6e4KB4fi7kK5aAYy5w" class="mboard-scroll"><div data-page-node-id="2iqXhwFxA6ZwSjeQGK51BV" class="mboard" id="mboard"></div></div>
+</div>
+
+<div data-page-node-id="cHsqz0JyVEy7z8kJz6onMX" class="todo-wrap" style="box-sizing:border-box;margin:13px 26px 0;padding:0;background:#ffffff;border:1px solid #e6eaf0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);overflow:hidden">
+  <div data-page-node-id="hXlyn6Sl8MjIIzQw7VfJjb" class="todo-cols" id="todoCols">
+    <section data-page-node-id="NNInOLfMqmKRn6YGBvFzFH" class="todo-col" data-scope="week">
+      <div data-page-node-id="A7pANvROuZEQQaAOAYe8h7" class="todo-hd todo-col-hd"><b data-page-node-id="Fv1GPGnNCUvk6moiCjmmlp" data-i18n="本周要做">本周要做</b><span data-page-node-id="QqJDD8IHikTSCgkh6j8G8p" class="todo-range" id="weekRange">—</span><span data-page-node-id="gYcq9WSgNzOg58YNQ9oAiO" class="todo-count" id="weekCount">—</span></div>
+      <div data-page-node-id="ProkYa6gifj3QzWUNxZnkK" class="todo-list" id="weekList"></div>
+    </section>
+    <section data-page-node-id="A5GD7SDyDaMrvTGtntlvkT" class="todo-col" data-scope="month">
+      <div data-page-node-id="PDS3xQF9qVavUtU5vJPVfl" class="todo-hd todo-col-hd"><b data-page-node-id="Q8IsnDTrY7JhCwVkpzRXRv" data-i18n="本月要做">本月要做</b><span data-page-node-id="Vet2fwG0DR09LAqcQ3l7jP" class="todo-range" id="monthRange">—</span><span data-page-node-id="ovVHDpZCmeCCbO58aVyOnT" class="todo-count" id="monthCount">—</span></div>
+      <div data-page-node-id="WTDgBf67a5yets0obqowAW" class="todo-list" id="monthList"></div>
+    </section>
+  </div>
 </div>
 
 <div data-page-node-id="LAwg8jeN2ElhoFARo9VwAK" class="board-wrap" style="box-sizing:border-box;margin:13px 26px 34px;padding:0;background:#ffffff;border:1px solid #e6eaf0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);overflow:hidden">
@@ -319,7 +402,7 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
         <div data-page-node-id="9STdL5xn3OFxZ4CAfFAplB" class="form-item" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px"><label data-page-node-id="PEW1bAmhueTlIFZy8ohoBU" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">地点 / 形式</label><input data-page-node-id="FfK2ZrNrX9iFPAsY3MXk8H" id="fLocation" placeholder="例：上海 / 线下" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:100%"></div>
         <div data-page-node-id="u4oQvc6avgO8manTiWS2aT" class="form-item" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px"><label data-page-node-id="peHRlWUucs45qdDa6t0W8c" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">对象 / 人数</label><input data-page-node-id="VedgNBgtAuFCBKYbg3nDDL" id="fAudience" placeholder="例：区域销售 24人" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:100%"></div>
         <div data-page-node-id="iIhpEB080EL3G0EdC4lEyA" class="form-item full" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;grid-column:1/-1"><label data-page-node-id="cjAlB0G42kYjFcYFnujEed" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">工作事项类别</label><input data-page-node-id="OSsAgEBhMKcnZxWIlpEFfm" id="fCategory" placeholder="例：产品话术能力提升" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:100%"></div>
-        <div class="form-item full" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;grid-column:1/-1"><label style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">对应工作事项（决定滑块落在左侧哪一行）</label><select id="fWork" style="box-sizing:border-box;margin:0;padding:0 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid #d3dae4;border-radius:8px;background:#fff;width:100%"></select></div>
+        <div data-page-node-id="7gpEpPjPGEts7oVylUFslD" class="form-item full" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;grid-column:1/-1"><label data-page-node-id="TOdyswNOzaNVjauiFSYdcP" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">对应工作事项（决定滑块落在左侧哪一行）</label><select data-page-node-id="A0YbLZx5XDt9nvHJLNyebz" id="fWork" style="box-sizing:border-box;margin:0;padding:0 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid #d3dae4;border-radius:8px;background:#fff;width:100%"></select></div>
         <div data-page-node-id="iAB2xVAoiInQo1OXowWevC" class="form-item full" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;grid-column:1/-1"><label data-page-node-id="7CclZs1jbA9V3OAv54TZLh" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">备注</label><textarea data-page-node-id="TWKvaMZ6hGyfZXjg22Nq92" id="fNote" placeholder="补充说明，如课件状态、检核要求等" style="box-sizing:border-box;margin:0px;padding:8px 10px;font-family:inherit;font-size:inherit;color:inherit;height:62px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:100%;resize:vertical"></textarea></div>
       </div>
       <div data-page-node-id="8QxdBInwQNIS03d3WFQ1Hz" class="tip" id="datePreview" style="box-sizing:border-box;margin:0;padding:10px 12px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e6eaf0;border-radius:8px;line-height:1.7;margin-top:14px">—</div>
@@ -345,16 +428,16 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 </div>
 
 <!-- 品牌管理 -->
-<div class="mask" id="brandMask" style="box-sizing:border-box;margin:0;padding:20px;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)">
-  <div class="modal" style="box-sizing:border-box;margin:0;padding:0;background:#ffffff;border-radius:14px;width:min(520px,100%);box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);max-height:90vh;overflow:auto">
-    <div class="modal-hd" style="box-sizing:border-box;margin:0;padding:17px 22px;border-bottom:1px solid #e6eaf0;display:flex;align-items:center;justify-content:space-between"><h3 style="box-sizing:border-box;margin:0;padding:0;font-size:16px;font-weight:700">品牌管理（新增 / 删除车企）</h3><button class="x" data-close="" style="box-sizing:border-box;margin:0;padding:0;font-family:inherit;font-size:19px;color:#64748b;width:28px;height:28px;border-radius:7px;border:0;background:transparent;cursor:pointer;line-height:1">×</button></div>
-    <div class="modal-bd" style="box-sizing:border-box;margin:0;padding:18px 22px">
-      <div class="form-item" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px"><label style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">品牌名称 *</label><input id="brandName" placeholder="例：宝马 / 奔驰 / 通用" style="box-sizing:border-box;margin:0;padding:0 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid #d3dae4;border-radius:8px;background:#fff;width:100%"></div>
-      <div class="form-item" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;margin-top:13px"><label style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">标识颜色</label><div id="brandColors" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
-      <div class="tip" style="box-sizing:border-box;margin:0;padding:10px 12px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e6eaf0;border-radius:8px;line-height:1.7;margin-top:14px">新增后会出现在左侧目录、统计卡、泳道第一列，与各下拉框中。可删除<b style="color:#1e293b">自定义品牌</b>（默认四品牌不可删）；删除会一并移除其车型与滑块，不可撤销。</div>
-      <div id="brandList" style="margin-top:14px;display:flex;flex-direction:column;gap:6px"></div>
+<div data-page-node-id="GfXUgK0PPhMmcRPE5uN4db" class="mask" id="brandMask" style="box-sizing:border-box;margin:0;padding:20px;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)">
+  <div data-page-node-id="Aa6nNAgk86xxRrSaoIgmvE" class="modal" style="box-sizing:border-box;margin:0;padding:0;background:#ffffff;border-radius:14px;width:min(520px,100%);box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);max-height:90vh;overflow:auto">
+    <div data-page-node-id="66nm7o0TAoTpAxUwHmjLPx" class="modal-hd" style="box-sizing:border-box;margin:0;padding:17px 22px;border-bottom:1px solid #e6eaf0;display:flex;align-items:center;justify-content:space-between"><h3 data-page-node-id="zC4eb9psOIsevflrxKIylv" style="box-sizing:border-box;margin:0;padding:0;font-size:16px;font-weight:700">品牌管理（新增 / 删除车企）</h3><button data-page-node-id="VumOvYCBDjJHfcI4j32M6B" class="x" data-close="" style="box-sizing:border-box;margin:0;padding:0;font-family:inherit;font-size:19px;color:#64748b;width:28px;height:28px;border-radius:7px;border:0;background:transparent;cursor:pointer;line-height:1">×</button></div>
+    <div data-page-node-id="9RFMxuBuvkgvZr4iamZ2Qi" class="modal-bd" style="box-sizing:border-box;margin:0;padding:18px 22px">
+      <div data-page-node-id="Wpt1ANLz4gAqbt42T7XlP7" class="form-item" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:5px"><label data-page-node-id="sm4iTF0w6bgP38I5esDELS" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">品牌名称 *</label><input data-page-node-id="785p0X5xtMvIHCSIdDh3Ds" id="brandName" placeholder="例：宝马 / 奔驰 / 通用" style="box-sizing:border-box;margin:0;padding:0 10px;font-family:inherit;font-size:inherit;color:inherit;height:36px;border:1px solid #d3dae4;border-radius:8px;background:#fff;width:100%"></div>
+      <div data-page-node-id="oVhXEs6RbbvuX1X8vUCZ7L" class="form-item" style="box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;margin-top:13px"><label data-page-node-id="XD2F4XV7lFGB6XjwNLYy1V" style="box-sizing:border-box;margin:0;padding:0;font-size:12px;font-weight:600;color:#64748b">标识颜色</label><div data-page-node-id="intYNZS7eLgpGDOrTDipEv" id="brandColors" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+      <div data-page-node-id="jM5PLkV1ouwFHOSiZ9QoA3" class="tip" style="box-sizing:border-box;margin:0;padding:10px 12px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e6eaf0;border-radius:8px;line-height:1.7;margin-top:14px">新增后会出现在左侧目录、统计卡、泳道第一列，与各下拉框中。可删除<b data-page-node-id="i6V5vQEJFGZgzZ1NssIHkK" style="color:#1e293b">自定义品牌</b>（默认四品牌不可删）；删除会一并移除其车型与滑块，不可撤销。</div>
+      <div data-page-node-id="bVhxDY3M06sVswSlHhdGIy" id="brandList" style="margin-top:14px;display:flex;flex-direction:column;gap:6px"></div>
     </div>
-    <div class="modal-ft" style="box-sizing:border-box;margin:0;padding:13px 22px;border-top:1px solid #e6eaf0;display:flex;justify-content:flex-end;gap:8px;align-items:center"><button class="btn primary" id="doAddBrand" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;font-weight:500;transition:.15s;white-space:nowrap;box-shadow:0 2px 8px rgba(37,99,235,.22)">＋ 新增品牌</button></div>
+    <div data-page-node-id="o0DOehOH0ICi873wCm0EVd" class="modal-ft" style="box-sizing:border-box;margin:0;padding:13px 22px;border-top:1px solid #e6eaf0;display:flex;justify-content:flex-end;gap:8px;align-items:center"><button data-page-node-id="zRJRMhEJZNvHP0enh3zwA1" class="btn primary" id="doAddBrand" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;font-weight:500;transition:.15s;white-space:nowrap;box-shadow:0 2px 8px rgba(37,99,235,.22)">＋ 新增品牌</button></div>
   </div>
 </div>
 
@@ -394,6 +477,41 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
   </div>
 </div>
 
+<!-- 设置 -->
+<div data-page-node-id="abwTvnocsqKgCmeG0bFaAT" class="mask" id="settingsMask" style="box-sizing:border-box;margin:0;padding:20px;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)">
+  <div data-page-node-id="rqPl6yTxCwUNZCuWhiq8dJ" class="modal" style="box-sizing:border-box;margin:0;padding:0;background:#ffffff;border-radius:14px;width:min(620px,100%);box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);max-height:90vh;overflow:auto">
+    <div data-page-node-id="Z4hOdTrDwCzuqZRCaYEjf5" class="modal-hd" style="box-sizing:border-box;margin:0;padding:17px 22px;border-bottom:1px solid #e6eaf0;display:flex;align-items:center;justify-content:space-between"><h3 data-page-node-id="dMxUuuKlyEOj0GZaAIw31Q" data-i18n="设置" style="box-sizing:border-box;margin:0;padding:0;font-size:16px;font-weight:700">设置</h3><button data-page-node-id="yDY3FTmkJ5aspDq5XDuSNL" class="x" data-close="" style="box-sizing:border-box;margin:0;padding:0;font-family:inherit;font-size:19px;color:#64748b;width:28px;height:28px;border-radius:7px;border:0;background:transparent;cursor:pointer;line-height:1">×</button></div>
+    <div data-page-node-id="0z27YHh1dXefqmKEtfOz4F" class="modal-bd" style="box-sizing:border-box;margin:0;padding:18px 22px">
+      <div data-page-node-id="kCGTzN2TROasUNVjEc1Gpd" class="settings-grid">
+        <div data-page-node-id="6Hv9rFAVYkWU6zGhMkx7PL" class="set-card">
+          <div data-page-node-id="hUZunQu9ExLzvWXbHxS0GU" class="set-title" data-i18n="页面底色">页面底色</div>
+          <div data-page-node-id="JcYVnlylDEuLrqUWLlATmi" class="set-desc" data-i18n="选择预设，或用取色器自定义任意颜色；深色会自动切换界面配色。">选择预设，或用取色器自定义任意颜色；深色会自动切换界面配色。</div>
+          <div data-page-node-id="AhieuJEaJ7pNh3ovafkv1c" class="swatches" id="bgSwatches"></div>
+          <div data-page-node-id="sVeGUb2EAPD6DFURgBywQ3" class="set-inline"><input data-page-node-id="nA9yTVVyHOGMkUQqLUX872" type="color" id="bgCustom" value="#f4f6fa" title="自定义底色"><span data-page-node-id="jS5BQBm8wRNbDgxdv0kOo5" id="bgHex">#F4F6FA</span></div>
+        </div>
+        <div data-page-node-id="j8e7j8jm1vbmFJqKTRgfKv" class="set-card">
+          <div data-page-node-id="7sJUqTFrC1Vc73nVuyw5LZ" class="set-title" data-i18n="强调色">强调色</div>
+          <div data-page-node-id="5M7F93iq1dsOBejS84izIB" class="set-desc" data-i18n="用于主要按钮、选中项和链接。">用于主要按钮、选中项和链接。</div>
+          <div data-page-node-id="mfHwHq0MILzOLBw9lAXSrl" class="swatches" id="accentSwatches"></div>
+          <div data-page-node-id="gVuEul2oNaGX4QFz0qbL8s" class="set-inline"><input data-page-node-id="3tLE5hZAFf4Am8ruB1WRwn" type="color" id="accentCustom" value="#2563eb" title="自定义强调色"><span data-page-node-id="NEbfHD9EIHCcALvMN9ZrGc" id="accentHex">#2563EB</span></div>
+        </div>
+        <div data-page-node-id="SuNShgu4YjMGTUFxrdo9R4" class="set-card">
+          <div data-page-node-id="0ReZVr9f8rO9i4fLoeAhmX" class="set-title" data-i18n="界面语言">界面语言</div>
+          <div data-page-node-id="QA2EfgLBENld3HVxEfNmHf" class="set-desc" data-i18n="只翻译界面文字，培训数据保持原样。">只翻译界面文字，培训数据保持原样。</div>
+          <select data-page-node-id="0TE0DWMMk5JcgJUyUxrYyU" id="langSel"><option data-page-node-id="AZZ4J5a8GyzHVCGEQ9UXSG" value="zh">简体中文</option><option data-page-node-id="Kh2Sha14bP9CoeOiVDFF73" value="en">English</option></select>
+        </div>
+        <div data-page-node-id="AA8GN2M66CB5qM9rOywLjD" class="set-card">
+          <div data-page-node-id="bEC9moPI72P4739sk5TzMf" class="set-title" data-i18n="界面字号">界面字号</div>
+          <div data-page-node-id="GM8mGd03UcSfryCwF7bZXP" class="set-desc" data-i18n="调整全局文字大小，不改变数据内容。">调整全局文字大小，不改变数据内容。</div>
+          <select data-page-node-id="qJE38AoyHQBU8q2DFVLwPc" id="fontSel"><option data-page-node-id="YBbAeCtDfglb3lC7MOKgmp" value="small" data-i18n="小">小</option><option data-page-node-id="shP8GGcE9ZLOvPNwzb3XjO" value="normal" data-i18n="标准">标准</option><option data-page-node-id="FuX3xKW74lnRh5G9fnxszs" value="large" data-i18n="大">大</option></select>
+        </div>
+      </div>
+      <div data-page-node-id="DoVlGMF9KNOjg0lPGiHLSX" class="tip" data-i18n="设置仅保存在本机浏览器中，不会改动培训数据。" style="box-sizing:border-box;margin:0;padding:10px 12px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e6eaf0;border-radius:8px;line-height:1.7;margin-top:14px">设置仅保存在本机浏览器中，不会改动培训数据。</div>
+    </div>
+    <div data-page-node-id="bDsE3mrldT3ECQt1rb9buG" class="modal-ft" style="box-sizing:border-box;margin:0;padding:13px 22px;border-top:1px solid #e6eaf0;display:flex;justify-content:space-between;gap:8px;align-items:center"><button data-page-node-id="HQAfLd59jTFvMcynTsep7p" class="btn" id="resetPrefsBtn" data-i18n="恢复默认">恢复默认</button><div data-page-node-id="DBuexrgHY1jkmSsYHtQqGL" class="right" style="box-sizing:border-box;margin:0;padding:0;display:flex;gap:8px"><button data-page-node-id="pckfbZIabatGchGLfOmGrn" class="btn primary" data-close="" data-i18n="完成">完成</button></div></div>
+  </div>
+</div>
+
 <div data-page-node-id="E86hzaFEo5Ljpe77Ipenrs" id="toast" style="box-sizing:border-box;margin:0;padding:0;position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);z-index:200;opacity:0;pointer-events:none;transition:.25s"><div data-page-node-id="GA1X3YKqofFcfsqj7br2Ev" class="toast-in" style="box-sizing:border-box;margin:0;padding:10px 18px;background:#1e293b;color:#fff;border-radius:9px;font-size:13px;box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06)"><span data-page-node-id="Inn8mhH9unb4uD0vuhGJDR" id="toastMsg" style="box-sizing:border-box;margin:0;padding:0"></span></div></div>
 
 <script data-page-node-id="CD3ydFgNUENbTpjmytkD8X" data-pnid-children="qh0Y7m8ZoJf225FhUE1wg0" style="box-sizing:border-box;margin:0;padding:0">
@@ -421,14 +539,15 @@ function rebuildBrands(){
   BMAP=Object.fromEntries(BRANDS.map(b=>[b.key,b]));
 }
 function isDefaultBrand(key){return DEFAULT_BRANDS.some(b=>b.key===key);}
-const MARKS=['T-6M','T-3M','T-2M','T-1W','T','T+1W','T+3M','T+6M'];
+const MARKS=['T-6M','T-3M','T-2M','T-1W','T','T+1W','T+3M','T+6M','T-4M']; // 索引8=T-4M，追加在末尾以免打乱既有索引
 const PHASES={认知:'#0ea5e9',技能:'#8b5cf6',实战:'#f59e0b',工具:'#10b981'};
 const STATUSES=['待准备','进行中','已完成'];
 const SMODEL={'待准备':{bg:'#F1F5F9',text:'#475569',dot:'#94A3B8'},'进行中':{bg:'#EFF6FF',text:'#2563EB',dot:'#3B82F6'},'已完成':{bg:'#F0FDF4',text:'#16A34A',dot:'#22C55E'}};
 /* 自动生成模板：cs/ce 为 MARKS 索引 */
 /* 标准滑块模板：来自《培训一页v3.pptx》时间轴，M=月、W=周，刻度按 PPT 列宽精确映射 */
 const AUTO_TEMPLATE=[
-  {key:'s01',phase:'认知',title:'培训洞察与培训规划及预算',cs:0,ce:1,category:'培训运营',location:'区域 / 线下',audience:'区域销售 24人',note:'新品定位、市场洞察、培训方式与规模预算'},
+  {key:'s01',phase:'认知',title:'培训洞察与培训规划及预算',cs:0,ce:8,category:'培训运营',location:'区域 / 线下',audience:'区域销售 24人',note:'新品定位、市场洞察、培训方式与规模预算（T-6M→T-4M）'},
+  {key:'s20',phase:'认知',title:'培训方案输出',cs:8,ce:1,category:'培训运营',location:'区域 / 线下',audience:'区域销售 24人',note:'基于洞察与预算输出培训方案（T-4M→T-3M）'},
   {key:'s02',phase:'认知',title:'产品培训课件开发',cs:1,ce:2,category:'产品话术能力提升',location:'总部 / 线下',audience:'培训师 8人',note:'按新品定位开发培训课件'},
   {key:'s03',phase:'认知',title:'产品课件评审',cs:2,ce:3,category:'产品话术能力提升',location:'总部 / 线下',audience:'产品培训师 12人',note:'课件内部评审与定稿'},
   {key:'s04',phase:'认知',title:'产品课件刷新',cs:4,ce:7,category:'产品话术能力提升',location:'线上 / 协同',audience:'产品培训师 12人',note:'按上市节奏持续刷新课件'},
@@ -445,11 +564,10 @@ const AUTO_TEMPLATE=[
   {key:'s15',phase:'实战',title:'绩差门店辅导',cs:4,ce:7,category:'门店辅导',location:'门店 / 线下',audience:'绩差门店',note:'一对一辅导与改善跟踪'},
   {key:'s16',phase:'实战',title:'车展辅导培训',cs:3,ce:7,category:'门店辅导',location:'车展 / 现场',audience:'车展销售 30人',note:'车展现场辅导'},
   {key:'s17',phase:'实战',title:'销售竞赛标杆案例萃取',cs:6,ce:7,category:'兵种赋能',location:'线上 / 协同',audience:'区域销售 24人',note:'标杆案例萃取与分享'},
-  {key:'s18',phase:'工具',title:'全流程管理知识库 / 资料库',cs:1,ce:7,category:'培训运营',location:'线上 / 系统',audience:'全员 80人',note:'知识库、资料库运营管理'},
   {key:'s19',phase:'工具',title:'销售话术 / 产品知识检核',cs:3,ce:7,category:'培训运营',location:'线上 / 系统',audience:'全员 80人',note:'培训效果检核闭环'},
 ];
 /* 标准模板各项归属左侧 WORK_ITEMS 的行号（对应 PPT 里滑块所在的工作事项行） */
-const TEMPLATE_WORK={s01:7,s02:0,s03:0,s04:0,s05:1,s06:1,s07:2,s08:2,s09:2,s10:3,s11:6,s12:4,s13:4,s14:4,s15:4,s16:5,s17:6,s18:7,s19:8};
+const TEMPLATE_WORK={s01:7,s20:7,s02:0,s03:0,s04:0,s05:1,s06:1,s07:2,s08:2,s09:2,s10:3,s11:6,s12:4,s13:4,s14:4,s15:4,s16:5,s17:6,s19:8};
 /* 手动 / 导入滑块按关键词归入工作事项行；顺序即优先级 */
 const WORK_RULES=[
   {row:0,kw:['产品培训课件开发','产品课件评审','产品课件刷新','产品培训课程开发']},
@@ -459,7 +577,7 @@ const WORK_RULES=[
   {row:4,kw:['区域集中','试乘试驾','直播培训','智驾','OTA','绩差门店','门店辅导']},
   {row:5,kw:['车展']},
   {row:6,kw:['标杆案例','案例萃取','MO赋能','兵种']},
-  {row:7,kw:['知识库','资料库','培训洞察','培训规划']},
+  {row:7,kw:['知识库','资料库','培训洞察','培训规划','培训方案输出']},
   {row:8,kw:['检核','培训效果']},
 ];
 function workRowOf(e){
@@ -481,10 +599,131 @@ const WORK_ITEMS=[
   {cat:'培训运营',name:'知识库、资料库运营管理',span:2},
   {cat:'',name:'培训效果检核',span:0},
 ];
-const BRAND_W=88,LABEL_W=178,CAT_W=122,ITEM_W=168,LABEL_TOTAL=BRAND_W+LABEL_W+CAT_W+ITEM_W;
+const BRAND_W=72,LABEL_W=120,CAT_W=100,ITEM_W=140,LABEL_TOTAL=BRAND_W+LABEL_W+CAT_W+ITEM_W;
 const STORE_KEY='training_swimlane_v4';
 const MIG_KEY='training_swimlane_v4_mig';
 const STD_MIG_KEY='training_swimlane_v4_std';
+const COL_DEF_MIG_KEY='training_swimlane_v4_coldef';
+
+/* ====== 用户偏好：底色 / 强调色 / 语言 / 字号 ====== */
+const PREF_KEY='training_swimlane_prefs';
+const DEFAULT_PREFS={bg:'#f4f6fa',accent:'#2563eb',lang:'zh',font:'normal'};
+const BG_PRESETS=[{label:'浅灰',color:'#f4f6fa'},{label:'纯白',color:'#ffffff'},{label:'米白',color:'#faf7f0'},{label:'淡蓝',color:'#eef4ff'},{label:'淡绿',color:'#eefaf3'},{label:'深夜',color:'#0f172a'}];
+const ACCENT_PRESETS=[{label:'蓝',color:'#2563eb'},{label:'青',color:'#0d9488'},{label:'紫',color:'#7c3aed'},{label:'橙',color:'#ea580c'},{label:'绿',color:'#16a34a'},{label:'红',color:'#dc2626'}];
+const I18N_EN={
+  '培训管道目录':'Training Pipeline','收起目录':'Collapse sidebar','展开目录':'Expand sidebar','设置':'Settings','主页':'Home',
+  '综合营销赋能培训管道':'Integrated Marketing Training Pipeline',' · 培训管道':' · Training Pipeline',
+  '按品牌车型 SOP 生成':'Generate by Brand / Model SOP','手动添加滑块':'Add Event','编辑滑块':'Edit Event','车型管理':'Model Manager',
+  '＋ 新增品牌':'+ Add Brand','＋ 新增车型':'+ Add Model','隐藏两列':'Hide 2 Columns','显示两列':'Show 2 Columns',
+  '时间密度':'Time Scale','适配窗口':'Fit Window','紧凑':'Compact','适中':'Balanced','宽松':'Spacious',
+  '搜索工作事项…':'Search work items…','全部状态':'All Statuses','待准备':'To Prepare','进行中':'In Progress','已完成':'Completed',
+  '全部阶段':'All Phases','认知':'Awareness','技能':'Skill','实战':'Practice','工具':'Tool',
+  '导入表格':'Import','模板':'Template','导出':'Export','品牌':'Brand','车型':'Model','工作事项':'Work Item',
+  '本周待办':'This Week','本周要做':'This Week','本月要做':'This Month','时间范围：':'Period: ','共':'Total',' 项待办':' tasks',
+  '该时间段暂无培训安排':'No events in this period','版权归个人所有':'Personal use only','T = 车型量产日':'T = Model SOP',
+  ' 个车型':' models',' 项培训安排':' training events','暂无车型':'No model','未指定车型':'Unassigned','无 T 参照':'No T reference',
+  '未命名车型':'Unnamed Model',' 项':' items','项':'items','点击编辑车型与 SOP':'Click to edit model and SOP',
+  '这些滑块未关联车型，无 T 参照':'Unlinked events, no T reference','暂无培训安排 · 按 SOP 生成 / 手动添加':'No events · generate by SOP or add manually',
+  '页面底色':'Background Color','强调色':'Accent Color','界面语言':'Language','界面字号':'Font Size',
+  '小':'Small','标准':'Normal','大':'Large','恢复默认':'Reset Defaults','完成':'Done','已恢复默认设置':'Preferences reset',
+  '选择预设，或用取色器自定义任意颜色；深色会自动切换界面配色。':'Pick a preset or use the color picker; dark colors switch the whole UI theme.',
+  '用于主要按钮、选中项和链接。':'Used for primary buttons, selection and links.',
+  '只翻译界面文字，培训数据保持原样。':'Translates UI text only; training data stays unchanged.',
+  '调整全局文字大小，不改变数据内容。':'Adjusts global text size without changing data.',
+  '今天':'Today','进入':'Open','详细页':'details',
+  '月度看板':'Monthly Board','月':'',' 项':' items','品牌 × 月份培训密度，点击格子查看当月事项':'Brand × Month training density — click a cell to view that month','清除筛选':'Clear filter',
+  '设置仅保存在本机浏览器中，不会改动培训数据。':'Preferences are stored locally in this browser and do not change training data.',
+  '浅灰':'Light Gray','纯白':'Pure White','米白':'Warm White','淡蓝':'Pale Blue','淡绿':'Pale Green','深夜':'Midnight','自定义':'Custom',
+  '蓝':'Blue','青':'Teal','紫':'Violet','橙':'Orange','绿':'Green','红':'Red',
+  '车企品牌 *':'OEM Brand *','关联车型（提供 T 参照）':'Related Model (T reference)','赋能阶段':'Phase','状态':'Status',
+  '工作事项 / 培训名称 *':'Work Item / Event Name *','快捷填入（按所选车型的 T 相对刻度算真实日期）':'Quick Fill (relative to model T)',
+  '— 选择相对刻度 —':'— Select relative mark —','开始日期（真实） *':'Start Date (actual) *','结束日期（真实） *':'End Date (actual) *',
+  '地点 / 形式':'Location / Format','对象 / 人数':'Audience / Headcount','工作事项类别':'Work Category',
+  '对应工作事项（决定滑块落在左侧哪一行）':'Work Item (determines the row)','备注':'Notes','保存':'Save','取消':'Cancel','删除':'Delete',
+  '车型管理（T = 车型 SOP 量产日）':'Model Manager (T = SOP date)','品牌管理（新增 / 删除车企）':'Brand Manager (Add / Remove OEM)',
+  '导入 Excel / CSV 表格':'Import Excel / CSV','按车型 SOP 自动生成培训滑块':'Auto-generate Events by Model SOP',
+  '全不选':'Deselect All','全选':'Select All','生成滑块':'Generate Events','开始导入':'Start Import',
+  '品牌名称 *':'Brand Name *','标识颜色':'Marker Color','默认':'Default'
+};
+let prefs={...DEFAULT_PREFS};
+function tr(s){return prefs.lang==='en'?(I18N_EN[s]||s):s;}
+function loadPrefs(){
+  try{const raw=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');prefs={...DEFAULT_PREFS,...raw};}catch(e){prefs={...DEFAULT_PREFS};}
+  if(!/^#[0-9a-f]{6}$/i.test(prefs.bg))prefs.bg=DEFAULT_PREFS.bg;
+  if(!/^#[0-9a-f]{6}$/i.test(prefs.accent))prefs.accent=DEFAULT_PREFS.accent;
+  if(!['zh','en'].includes(prefs.lang))prefs.lang='zh';
+  if(!['small','normal','large'].includes(prefs.font))prefs.font='normal';
+}
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){}}
+function isDarkColor(hex){
+  const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return false;
+  const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;
+  return (r*299+g*587+b*114)/1000<128;
+}
+function swatchHTML(kind,color,label,on){
+  return `<button type="button" class="swatch${on?' on':''}" data-kind="${kind}" data-color="${color}" title="${tr(label)}" style="background:${color}"></button>`;
+}
+function renderSettingSwatches(){
+  const bgEl=document.getElementById('bgSwatches'),acEl=document.getElementById('accentSwatches');if(!bgEl||!acEl)return;
+  bgEl.innerHTML=BG_PRESETS.map(p=>swatchHTML('bg',p.color,p.label,p.color.toLowerCase()===prefs.bg.toLowerCase())).join('')+
+    `<button type="button" class="swatch" data-kind="bg" data-color="" title="${tr('自定义')}" style="background:conic-gradient(#f4f6fa,#ffffff,#faf7f0,#eef4ff,#eefaf3,#0f172a,#f4f6fa)"></button>`;
+  acEl.innerHTML=ACCENT_PRESETS.map(p=>swatchHTML('accent',p.color,p.label,p.color.toLowerCase()===prefs.accent.toLowerCase())).join('')+
+    `<button type="button" class="swatch" data-kind="accent" data-color="" title="${tr('自定义')}" style="background:conic-gradient(#2563eb,#0d9488,#7c3aed,#ea580c,#16a34a,#dc2626,#2563eb)"></button>`;
+}
+function syncSettingsForm(){
+  const bg=document.getElementById('bgCustom'),ac=document.getElementById('accentCustom');
+  if(bg)bg.value=prefs.bg;if(ac)ac.value=prefs.accent;
+  const bh=document.getElementById('bgHex'),ah=document.getElementById('accentHex');
+  if(bh)bh.textContent=prefs.bg.toUpperCase();if(ah)ah.textContent=prefs.accent.toUpperCase();
+  const ls=document.getElementById('langSel'),fs=document.getElementById('fontSel');
+  if(ls)ls.value=prefs.lang;if(fs)fs.value=prefs.font;
+  renderSettingSwatches();
+}
+function applyTheme(){
+  const dark=isDarkColor(prefs.bg),st=document.documentElement.style,b=document.body;
+  st.setProperty('--bg',prefs.bg);
+  st.setProperty('--primary',prefs.accent);
+  st.setProperty('--primary-soft',prefs.accent+'1a');
+  st.setProperty('--surface',dark?'#172233':'#ffffff');
+  st.setProperty('--surface-2',dark?'#1f2b3d':'#f8fafc');
+  st.setProperty('--text',dark?'#e8eef7':'#1e293b');
+  st.setProperty('--text-muted',dark?'#a8b6c9':'#64748b');
+  st.setProperty('--text-light',dark?'#7e8fa6':'#94a3b8');
+  st.setProperty('--border',dark?'#334155':'#e6eaf0');
+  st.setProperty('--border-strong',dark?'#475569':'#d3dae4');
+  b.classList.toggle('theme-dark',dark);
+  b.dataset.font=prefs.font;b.dataset.lang=prefs.lang;
+  syncSettingsForm();
+}
+let i18nTagged=false;
+function autoTagI18n(){
+  if(i18nTagged)return;i18nTagged=true;
+  document.querySelectorAll('body *').forEach(el=>{
+    if(el.closest('#board,#sideNav,#statsBar,#legend,#todoCols,#viewInfo,#toastMsg,#brandList,#modelMgr,#genTpl,#brandColors'))return;
+    if(el.children.length)return;
+    const key=(el.textContent||'').trim();
+    if(key&&I18N_EN[key])el.dataset.i18n=key;
+    ['placeholder','title'].forEach(a=>{
+      const v=el.getAttribute(a);
+      if(v&&I18N_EN[v])el.dataset[a==='placeholder'?'i18nPlaceholder':'i18nTitle']=v;
+    });
+  });
+}
+function applyLanguage(){
+  autoTagI18n();
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=tr(el.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder);});
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{el.title=tr(el.dataset.i18nTitle);});
+}
+function openSettings(){syncSettingsForm();document.getElementById('settingsMask').classList.add('show');}
+/* 一次性将 L2/L3 两列默认设为隐藏；之后用户主动点开/隐藏会被正常持久化 */
+function migrateColsDefault(){
+  try{
+    if(localStorage.getItem(COL_DEF_MIG_KEY))return;
+    state.catVisible=false;state.itemVisible=false;
+    localStorage.setItem(COL_DEF_MIG_KEY,'1');
+  }catch(e){}
+}
 function migrateRemoveJH(){
   try{
     if(localStorage.getItem(MIG_KEY))return;
@@ -545,13 +784,13 @@ function colToDate(sop,col){
   switch(+col){
     case 0:return fmtDate(addMonths(d,-6));case 1:return fmtDate(addMonths(d,-3));case 2:return fmtDate(addMonths(d,-2));
     case 3:return fmtDate(addDays(d,-7));case 4:return fmtDate(d);case 5:return fmtDate(addDays(d,7));
-    case 6:return fmtDate(addMonths(d,3));case 7:return fmtDate(addMonths(d,6));default:return fmtDate(d);
+    case 6:return fmtDate(addMonths(d,3));case 7:return fmtDate(addMonths(d,6));case 8:return fmtDate(addMonths(d,-4));default:return fmtDate(d);
   }
 }
-function markToCol(v){if(v==null||v==='')return null;const s=String(v).trim().toUpperCase().replace(/\s/g,'');const i=MARKS.findIndex(m=>m.toUpperCase()===s);if(i>=0)return i;if(/^\d+$/.test(s)){const n=+s;return n>=0&&n<=7?n:null;}const n=parseFloat(s);return isFinite(n)&&n>=0&&n<=7?Math.round(n):null;}
+function markToCol(v){if(v==null||v==='')return null;const s=String(v).trim().toUpperCase().replace(/\s/g,'');const i=MARKS.findIndex(m=>m.toUpperCase()===s);if(i>=0)return i;if(/^\d+$/.test(s)){const n=+s;return n>=0&&n<MARKS.length?n:null;}const n=parseFloat(s);return isFinite(n)&&n>=0&&n<MARKS.length?Math.round(n):null;}
 function relLabel(dateStr,sop){
   if(!sop||!dateStr)return '—';
-  const targets=[[colToDate(sop,0),'T-6M'],[colToDate(sop,1),'T-3M'],[colToDate(sop,2),'T-2M'],[colToDate(sop,3),'T-1W'],[sop,'T'],[colToDate(sop,5),'T+1W'],[colToDate(sop,6),'T+3M'],[colToDate(sop,7),'T+6M']];
+  const targets=[[colToDate(sop,0),'T-6M'],[colToDate(sop,8),'T-4M'],[colToDate(sop,1),'T-3M'],[colToDate(sop,2),'T-2M'],[colToDate(sop,3),'T-1W'],[sop,'T'],[colToDate(sop,5),'T+1W'],[colToDate(sop,6),'T+3M'],[colToDate(sop,7),'T+6M']];
   let best='',bd=Infinity;
   targets.forEach(([dt,lb])=>{const dd=Math.abs(diffDays(dt,dateStr));if(dd<bd){bd=dd;best=lb;}});
   if(bd<=7)return best;
@@ -576,7 +815,7 @@ function sampleData(){
 }
 
 /* ====== 状态 & 存储 ====== */
-let state={brands:[],models:[],events:[],zoom:'auto',px:5,search:'',status:'',phase:'',todoScope:'week',editId:null,view:'all',catVisible:true,itemVisible:true};
+let state={brands:[],models:[],events:[],zoom:'auto',px:5,search:'',status:'',phase:'',todoScope:'week',editId:null,view:'all',catVisible:false,itemVisible:false,monthFilter:null};
 function labelTotal(){return BRAND_W+LABEL_W+(state.catVisible?CAT_W:0)+(state.itemVisible?ITEM_W:0);}
 function applyWorkCols(){
   const catOn=state.catVisible!==false,itemOn=state.itemVisible!==false;
@@ -586,7 +825,7 @@ function applyWorkCols(){
   st.setProperty('--label-total',labelTotal()+'px');
   document.body.classList.toggle('cat-hidden',!catOn);
   document.body.classList.toggle('item-hidden',!itemOn);
-  const b=document.getElementById('workColsBtn');if(b)b.textContent=(catOn&&itemOn)?'隐藏两列':'显示两列';
+  const b=document.getElementById('workColsBtn');if(b)b.textContent=(catOn&&itemOn)?tr('隐藏两列'):tr('显示两列');
 }
 function brandOptions(){return BRANDS.map(b=>`<option>${esc(b.key)}</option>`).join('');}
 function fillBrandSelects(){
@@ -663,7 +902,7 @@ function load(){
       if(typeof s.workCols==='boolean'&&s.workCols===false){state.catVisible=false;state.itemVisible=false;}
       if(typeof s.catVisible==='boolean')state.catVisible=s.catVisible;
       if(typeof s.itemVisible==='boolean')state.itemVisible=s.itemVisible;
-      migrateRemoveJH();migrateStandard();save();return;
+      migrateColsDefault();migrateRemoveJH();migrateStandard();save();return;
     }}
   }catch(e){}
   const m=migrateV3();if(m){state.models=m.models;state.events=m.events;migrateStandard();save();return;}
@@ -701,34 +940,38 @@ function monthList(range){
 function xOf(dateStr,range,px){return Math.round(diffDays(range.start,dateStr)*px);}
 
 /* ====== 渲染 ====== */
-function getVisible(){const q=state.search.trim().toLowerCase();return viewEvents().filter(e=>{if(state.status&&e.status!==state.status)return false;if(state.phase&&e.phase!==state.phase)return false;if(q){const m=modelOf(e);const hay=[e.title,e.category,e.location,e.audience,e.note,e.brand,m?m.name:''].join(' ').toLowerCase();if(!hay.includes(q))return false;}return true;});}
+function getVisible(){const q=state.search.trim().toLowerCase();const mf=state.monthFilter;return viewEvents().filter(e=>{if(state.status&&e.status!==state.status)return false;if(state.phase&&e.phase!==state.phase)return false;if(mf&&!monthOverlap(e,mf))return false;if(q){const m=modelOf(e);const hay=[e.title,e.category,e.location,e.audience,e.note,e.brand,m?m.name:''].join(' ').toLowerCase();if(!hay.includes(q))return false;}return true;});}
+/* 事件是否与某个 YYYY-MM 月份有交集 */
+function monthOverlap(e,ym){const [y,m]=ym.split('-').map(Number);const s=new Date(y,m-1,1),en=new Date(y,m,0);const a=localDate(e.start),b=localDate(e.end);return a<=en&&b>=s;}
 function renderStats(){
   const all=viewEvents(),ms=viewModels();
   const wk=periodRange('week');
   const items=state.view==='all'
-    ? [{lbl:'车型',num:state.models.length,color:'#0d9488'},...BRANDS.map(b=>({lbl:b.key,num:all.filter(e=>e.brand===b.key).length,dot:b.color})),{lbl:'工作事项',num:all.length,color:'#1e293b'},{lbl:'进行中',num:all.filter(e=>e.status==='进行中').length,dot:'#3B82F6'},{lbl:'已完成',num:all.filter(e=>e.status==='已完成').length,dot:'#22C55E'}]
-    : [{lbl:'车型',num:ms.length,color:'#0d9488'},{lbl:'工作事项',num:all.length,color:'#1e293b'},{lbl:'进行中',num:all.filter(e=>e.status==='进行中').length,dot:'#3B82F6'},{lbl:'已完成',num:all.filter(e=>e.status==='已完成').length,dot:'#22C55E'},{lbl:'本周待办',num:all.filter(e=>overlaps(e,wk.start,wk.end)).length,dot:'#f59e0b'}];
-  document.getElementById('statsBar').innerHTML=items.map(i=>`<div class="stat"><div class="num">${i.dot?`<span class="dot" style="background:${i.dot}"></span>`:''}${i.num}</div><div class="lbl">${i.lbl}</div></div>`).join('');
-  document.getElementById('legend').innerHTML=Object.keys(PHASES).map(p=>`<span><i style="background:${PHASES[p]}"></i>${p}</span>`).join('')+
-    `<span style="margin:0 4px;color:var(--text-light)">｜</span>`+STATUSES.map(s=>`<span><i style="background:${SMODEL[s].dot};border-radius:50%"></i>${s}</span>`).join('')+
-    `<span style="margin:0 4px;color:var(--text-light)">｜</span><span><i style="background:#dc2626;width:3px;height:11px"></i>T = 车型量产日</span>`;
+    ? [{lbl:tr('车型'),num:state.models.length,color:'#0d9488'},...BRANDS.map(b=>({lbl:b.key,num:all.filter(e=>e.brand===b.key).length,dot:b.color,view:b.key})),{lbl:tr('工作事项'),num:all.length,color:'#1e293b'},{lbl:tr('进行中'),num:all.filter(e=>e.status==='进行中').length,dot:'#3B82F6'},{lbl:tr('已完成'),num:all.filter(e=>e.status==='已完成').length,dot:'#22C55E'}]
+    : [{lbl:tr('车型'),num:ms.length,color:'#0d9488'},{lbl:tr('工作事项'),num:all.length,color:'#1e293b'},{lbl:tr('进行中'),num:all.filter(e=>e.status==='进行中').length,dot:'#3B82F6'},{lbl:tr('已完成'),num:all.filter(e=>e.status==='已完成').length,dot:'#22C55E'},{lbl:tr('本周待办'),num:all.filter(e=>overlaps(e,wk.start,wk.end)).length,dot:'#f59e0b'}];
+  document.getElementById('statsBar').innerHTML=items.map(i=>`<div class="stat${i.view?' stat-link':''}"${i.view?` data-view="${esc(i.view)}" title="${tr('进入')} ${esc(i.lbl)} ${tr('详细页')}"`:''}><div class="num">${i.dot?`<span class="dot" style="background:${i.dot}"></span>`:''}${i.num}</div><div class="lbl">${i.lbl}</div></div>`).join('');
+  document.getElementById('legend').innerHTML=Object.keys(PHASES).map(p=>`<span><i style="background:${PHASES[p]}"></i>${tr(p)}</span>`).join('')+
+    `<span style="margin:0 4px;color:var(--text-light)">｜</span>`+STATUSES.map(s=>`<span><i style="background:${SMODEL[s].dot};border-radius:50%"></i>${tr(s)}</span>`).join('')+
+    `<span style="margin:0 4px;color:var(--text-light)">｜</span><span><i style="background:#dc2626;width:3px;height:11px"></i>${tr('T = 车型量产日')}</span>`;
 }
 function periodRange(scope){
-  const t=new Date();
-  if(scope==='month'){const s=new Date(t.getFullYear(),t.getMonth(),1);const e=new Date(t.getFullYear(),t.getMonth()+1,0);return {start:fmtDate(s),end:fmtDate(e),label:t.getFullYear()+'年'+(t.getMonth()+1)+'月'};}
-  const m=mondayOfLocal(t),s=m,e=addDays(m,6);return {start:fmtDate(s),end:fmtDate(e),label:fmtDate(s)+' ~ '+fmtDate(e)+'（本周）'};
+  const now=new Date();
+  if(scope==='month'){
+    const s=new Date(now.getFullYear(),now.getMonth(),1),e=new Date(now.getFullYear(),now.getMonth()+1,0);
+    const label=prefs.lang==='en'?now.getFullYear()+'-'+pad(now.getMonth()+1):now.getFullYear()+'年'+(now.getMonth()+1)+'月';
+    return {start:fmtDate(s),end:fmtDate(e),label};
+  }
+  const m=mondayOfLocal(now),s=m,e=addDays(m,6);
+  const label=prefs.lang==='en'?fmtDate(s)+' ~ '+fmtDate(e)+' (this week)':fmtDate(s)+' ~ '+fmtDate(e)+'（本周）';
+  return {start:fmtDate(s),end:fmtDate(e),label};
 }
 function mondayOfLocal(d){const x=new Date(d);const w=x.getDay()||7;x.setDate(x.getDate()-w+1);x.setHours(0,0,0,0);return x;}
 function overlaps(ev,s,e){return ev.start<=e&&ev.end>=s;}
 function renderTodo(){
-  const scope=state.todoScope,per=periodRange(scope);
-  const list=viewEvents().filter(ev=>overlaps(ev,per.start,per.end)).sort((a,b)=>a.start.localeCompare(b.start));
-  document.getElementById('todoRange').innerHTML=(state.view==='all'?'':'<b>'+esc(state.view)+'</b> · ')+'时间范围：<b>'+per.label+'</b>';
-  document.getElementById('todoCount').innerHTML='共 <b>'+list.length+'</b> 项待办';
-  document.querySelectorAll('.todo-tab').forEach(t=>t.classList.toggle('active',t.dataset.scope===scope));
-  const el=document.getElementById('todoList');
-  if(!list.length){el.innerHTML='<div class="todo-empty">该时间段暂无培训安排</div>';return;}
-  el.innerHTML=list.map(ev=>{
+  const prefix=state.view==='all'?'':'<b>'+esc(state.view)+'</b> · ';
+  const defs=[{scope:'week',range:'weekRange',count:'weekCount',list:'weekList'},
+              {scope:'month',range:'monthRange',count:'monthCount',list:'monthList'}];
+  const itemHTML=ev=>{
     const b=BMAP[ev.brand]||BRANDS[0],sm=SMODEL[ev.status]||SMODEL['待准备'],m=modelOf(ev);
     const days=diffDays(ev.start,ev.end)+1;const dateTxt=ev.start===ev.end?ev.start:(ev.start+' → '+ev.end);
     return `<div class="todo-item" data-edit="${ev.id}">
@@ -736,14 +979,21 @@ function renderTodo(){
       <span class="td-title">${esc(ev.title)}${m?' <span style="color:var(--text-light);font-weight:400">· '+esc(m.name)+'</span>':''}</span>
       <span class="td-date">${dateTxt}${days>1?'（'+days+'天）':''}</span>
       <span class="td-meta">${esc([ev.location,ev.audience].filter(Boolean).join(' · ')||'—')}</span>
-      <span class="td-status" style="background:${sm.bg};color:${sm.text}">${esc(ev.status)}</span>
+      <span class="td-status" style="background:${sm.bg};color:${sm.text}">${esc(tr(ev.status))}</span>
     </div>`;
-  }).join('');
+  };
+  defs.forEach(d=>{
+    const per=periodRange(d.scope);
+    const list=viewEvents().filter(ev=>overlaps(ev,per.start,per.end)).sort((a,b)=>a.start.localeCompare(b.start));
+    document.getElementById(d.range).innerHTML=prefix+tr('时间范围：')+'<b>'+per.label+'</b>';
+    document.getElementById(d.count).innerHTML=tr('共')+' <b>'+list.length+'</b>'+tr(' 项待办');
+    document.getElementById(d.list).innerHTML=list.length?list.map(itemHTML).join(''):'<div class="todo-empty">'+tr('该时间段暂无培训安排')+'</div>';
+  });
 }
 /* ====== 左侧目录 / 视图切换 ====== */
 function renderNav(){
   const el=document.getElementById('sideNav');
-  const items=[{key:'all',label:'主页',color:'#2563eb',cnt:state.events.length},
+  const items=[{key:'all',label:tr('主页'),color:'#2563eb',cnt:state.events.length},
     ...BRANDS.map(b=>({key:b.key,label:b.key,color:b.color,cnt:state.events.filter(e=>e.brand===b.key).length}))];
   el.innerHTML=items.map(i=>`<button class="nav-item${state.view===i.key?' active':''}" data-view="${i.key}"><i style="background:${i.color}"></i><span>${i.label}</span><span class="cnt">${i.cnt}</span></button>`).join('');
 }
@@ -768,10 +1018,23 @@ function initSidebar(){
   document.getElementById('sideNav').addEventListener('click',e=>{
     const btn=e.target.closest('.nav-item');if(btn)setView(btn.dataset.view);
   });
+  // 统计卡里的品牌项：点击进入该品牌详细视图
+  document.getElementById('statsBar').addEventListener('click',e=>{
+    const card=e.target.closest('.stat[data-view]');if(card)setView(card.dataset.view);
+  });
+  // 月度看板：年份切换、点击格子筛选、清除筛选
+  document.getElementById('mboardYear').addEventListener('change',e=>{mboardYear=+e.target.value;state.monthFilter=null;renderMonthBoard();});
+  document.getElementById('mboard').addEventListener('click',e=>{
+    const cell=e.target.closest('.mb-cell[data-brand]');if(!cell||!cell.dataset.ym)return;
+    if(+cell.dataset.n<=0)return;
+    state.monthFilter=cell.dataset.ym;
+    setView(cell.dataset.brand);
+  });
+  document.getElementById('mboardClear').addEventListener('click',()=>{state.monthFilter=null;renderMonthBoard();render();});
 }
 function barHTML(e,b,range,px,top,left,width){
   const sm=SMODEL[e.status]||SMODEL['待准备'],pc=PHASES[e.phase]||PHASES['技能'],m=modelOf(e);
-  const ttl=e.title+'\n车企：'+b.key+(m?'·'+m.name+'（T='+m.sop+'）':'（未指定车型）')+'\n真实日期：'+dateSpan(e)+'\n相对刻度：'+relSpan(e)+'\n阶段/类别：'+(e.phase||'—')+' / '+(e.category||'—')+'\n地点/形式：'+(e.location||'—')+'\n对象/人数：'+(e.audience||'—')+'\n状态：'+e.status+'\n备注：'+(e.note||'—')+'\n\n拖动条体=平移/换品牌；拖两端=拉伸日期；单击=编辑';
+  const ttl=e.title+'\n车企：'+b.key+(m?'·'+m.name+'（T='+m.sop+'）':'（未指定车型）')+'\n真实日期：'+dateSpan(e)+'\n相对刻度：'+relSpan(e)+'\n阶段/类别：'+(e.phase||'—')+' / '+(e.category||'—')+'\n地点/形式：'+(e.location||'—')+'\n对象/人数：'+(e.audience||'—')+'\n状态：'+e.status+'\n备注：'+(e.note||'—')+'\n\n拖条体=左右平移日期 / 上下换工作事项行·车型·品牌；拖两端=拉伸日期；单击=编辑';
   return `<div class="gbar" data-id="${e.id}" style="left:${left}px;top:${top}px;width:${width}px;--brand-color:${b.color}" data-tip="${esc(ttl)}">
     <div class="grip" data-act="resize-l" title="拖动拉伸开始日期"></div>
     <div class="gmain" data-act="move">
@@ -803,11 +1066,58 @@ function workColsHTML(h,isEmpty,rowH,sep){
   });
   return {cat:`<div class="work-grid${sepCls}" style="${style}">${cat}</div>`,item:`<div class="work-grid${sepCls}" style="${style}">${item}</div>`};
 }
+/* ====== 月度看板：品牌 × 月份热力矩阵 ====== */
+let mboardYear=null; // 当前查看年份，null=自动
+function monthBoardYears(){
+  const ys=new Set();state.events.forEach(e=>{const a=localDate(e.start),b=localDate(e.end);ys.add(a.getFullYear());ys.add(b.getFullYear());});
+  ys.add(new Date().getFullYear());
+  return [...ys].sort((a,b)=>a-b);
+}
+function renderMonthBoard(){
+  const years=monthBoardYears();
+  if(mboardYear==null||!years.includes(mboardYear))mboardYear=years.includes(new Date().getFullYear())?new Date().getFullYear():years[years.length-1];
+  const yearSel=document.getElementById('mboardYear');
+  if(yearSel)yearSel.innerHTML=years.map(y=>`<option value="${y}"${y===mboardYear?' selected':''}>${y}</option>`).join('');
+  const clearBtn=document.getElementById('mboardClear');
+  if(clearBtn)clearBtn.style.display=state.monthFilter?'':'none';
+  const board=document.getElementById('mboard');if(!board)return;
+  // 按品牌 × 月份统计事项数量（用交集判断，跨月事项计入每个月）
+  const counts={};let max=0;
+  BRANDS.forEach(b=>{counts[b.key]=Array(12).fill(0);});
+  state.events.forEach(e=>{
+    if(!counts[e.brand])counts[e.brand]=Array(12).fill(0);
+    const a=localDate(e.start),b=localDate(e.end);
+    for(let m=0;m<12;m++){
+      const s=new Date(mboardYear,m,1),en=new Date(mboardYear,m+1,0);
+      if(a<=en&&b>=s){counts[e.brand][m]++;if(counts[e.brand][m]>max)max=counts[e.brand][m];}
+    }
+  });
+  const now=new Date(),isCurYear=mboardYear===now.getFullYear(),curMonth=now.getMonth();
+  let html='<div class="mb-row mb-head"><div class="mb-cell mb-brand">'+tr('品牌')+'</div>';
+  for(let m=0;m<12;m++)html+=`<div class="mb-cell">${m+1}${tr('月')}</div>`;
+  html+='</div>';
+  BRANDS.forEach(b=>{
+    html+=`<div class="mb-row"><div class="mb-brand"><i style="background:${b.color}"></i>${esc(b.key)}</div>`;
+    for(let m=0;m<12;m++){
+      const n=counts[b.key][m];
+      const ym=mboardYear+'-'+pad(m+1);
+      const sel=state.monthFilter===ym&&state.view===b.key;
+      const isCur=isCurYear&&m===curMonth;
+      let style='';
+      if(n>0){const t=max?n/max:0;const alpha=0.32+0.68*t;style=`background:${b.color};opacity:${alpha.toFixed(2)}`;}
+      const cls=`mb-cell${n>0?' has':' empty'}${sel?' sel':''}${isCur?' cur':''}`;
+      const tip=b.key+' · '+mboardYear+'-'+pad(m+1)+'：'+n+tr(' 项');
+      html+=`<div class="${cls}" style="${style}" data-brand="${esc(b.key)}" data-ym="${ym}" data-n="${n}" title="${esc(tip)}">${n>0?n:'·'}</div>`;
+    }
+    html+='</div>';
+  });
+  board.innerHTML=html;
+}
 function render(){
-  renderNav();renderStats();renderTodo();
-  document.getElementById('pageTitle').textContent=state.view==='all'?'综合营销赋能培训管道':state.view+' · 培训管道';
+  renderNav();renderStats();renderMonthBoard();renderTodo();
+  document.getElementById('pageTitle').textContent=state.view==='all'?tr('综合营销赋能培训管道'):state.view+(prefs.lang==='en'?' · Training Pipeline':' · 培训管道');
   const vms=viewModels();
-  document.getElementById('viewInfo').textContent=state.view==='all'?'':vms.length+' 个车型 · '+viewEvents().length+' 项培训安排'+(vms.length?' · '+vms.map(m=>esc(m.name)+' T '+m.sop).join(' / '):'');
+  document.getElementById('viewInfo').textContent=state.view==='all'?'':vms.length+tr(' 个车型')+' · '+viewEvents().length+tr(' 项培训安排')+(vms.length?' · '+vms.map(m=>esc(m.name)+' T '+m.sop).join(' / '):'');
   const board=document.getElementById('board');
   const range=axisRange(),months=monthList(range),px=effPx(range);
   const vis=getVisible();
@@ -817,14 +1127,17 @@ function render(){
   const totalW=_acc;
   board.style.width=(labelTotal()+totalW)+'px';
 
-  let html=`<div class="head-row"><div class="head-label brandonly-hd"><b>品牌</b></div><div class="head-label brand-hd"><b>车型</b></div><div class="head-label cat-hd"><b>L2</b></div><div class="head-label item-hd"><b>L3</b></div><div class="months-head" style="width:${totalW}px">`;
+  let html=`<div class="head-row"><div class="head-label brandonly-hd"><b>${tr('品牌')}</b></div><div class="head-label brand-hd"><b>${tr('车型')}</b></div><div class="head-label cat-hd"><b>L2</b></div><div class="head-label item-hd"><b>L3</b></div><div class="months-head" style="width:${totalW}px">`;
   colX.forEach(({x,w,mo})=>{
     const cur=mo.date.getFullYear()===new Date().getFullYear()&&mo.date.getMonth()===new Date().getMonth();
     html+=`<div class="month-head ${cur?'cur':''}" style="left:${x}px;width:${w}px"><span class="m">${mo.date.getFullYear()}-${pad(mo.date.getMonth()+1)}</span></div>`;
   });
   html+='</div></div>';
 
-  const shownBrands=state.view==='all'?BRANDS:BRANDS.filter(b=>b.key===state.view);
+  // 主页只显示有车型、或仍有未关联滑块需要展示的品牌；空品牌不再占一整行
+  const shownBrands=state.view==='all'
+    ? BRANDS.filter(b=>state.models.some(m=>m.brand===b.key)||vis.some(e=>e.brand===b.key))
+    : BRANDS.filter(b=>b.key===state.view);
   shownBrands.forEach(b=>{
     const all=vis.filter(e=>e.brand===b.key);
     const ms=state.models.filter(m=>m.brand===b.key).slice().sort((a,c)=>(a.sop||'').localeCompare(c.sop||''));
@@ -841,11 +1154,19 @@ function render(){
         const lanes=[],laid=[];
         [...evs].sort((a,c)=>a.start.localeCompare(c.start)||a.title.localeCompare(c.title)).forEach(e=>{
           const s=xOf(e.start,range,px),en=xOf(e.end,range,px);
-          // 用显示占位宽度（含 96px 最小宽度）判断重叠，避免窄任务撑宽后互相盖住
-          const occupyEnd=Math.max(0,s)+3+Math.max(96,en-s+px-6)+3;
+          const w=Math.max(96,en-s+px-6); // 显示宽度（含最小宽度）
+          const occupyEnd=Math.max(0,s)+3+w+3;
           let t=lanes.findIndex(last=>last<=s+3);
-          if(t<0){t=lanes.length;lanes.push(occupyEnd);}else lanes[t]=occupyEnd;
-          laid.push({e,s,en,t,row:r});
+          if(t>=0){
+            lanes[t]=occupyEnd;
+          }else{
+            // 时间首尾衔接（上一块结束≈本块开始）的滑块共用同一行，
+            // 并把上一块压缩到本块之前，视觉上首尾相接而非上下错开。
+            const chain=laid.filter(o=>o.row===r&&Math.abs(diffDays(o.e.end,e.start))<=3).pop();
+            if(chain){t=chain.t;chain.w=Math.max(24,Math.min(chain.w,s-chain.s-9));lanes[t]=occupyEnd;}
+            else{t=lanes.length;lanes.push(occupyEnd);}
+          }
+          laid.push({e,s,en,t,row:r,w});
         });
         laid.forEach(o=>sg.laid.push(o));
         // 行高 = 行内分排数 × 单排高；至少 1 行，保证左侧工作事项文字可读
@@ -861,7 +1182,7 @@ function render(){
     // 品牌列：品牌名单独成列，单元格跨整个品牌泳道高度，顶部对齐车型块
     const brandOnlyHTML=`<div class="brand-cell" style="height:${bodyH}px"><div class="bname"><i style="background:${b.color}"></i>${b.key}</div></div>`;
     let brandCol='';
-    if(empty){brandCol+=`<div class="model-chip empty-chip" style="height:62px">暂无车型</div>`;}
+    if(empty){brandCol+=`<div class="model-chip empty-chip" style="height:62px">${tr('暂无车型')}</div>`;}
     segs.forEach((sg,idx)=>{
       // 同一品牌内车型之间的分界：除最后一个车型外，段底画深色实线
       const sep=idx<segs.length-1?{color:b.color,soft:b.soft}:null;
@@ -869,8 +1190,8 @@ function render(){
       const sepVar=sep?`--sep-color:${b.color};--sep-soft:${b.soft};`:'';
       const chipVars=`--chip-soft:${b.soft};--chip-border:${b.color}2e;--chip-accent:${b.color};--chip-text:${b.text};`;
       brandCol+=sg.m
-        ? `<div class="model-chip${sepCls}" style="height:${sg.h}px;${sepVar}${chipVars}" data-model="${sg.m.id}" title="点击编辑车型与 SOP"><div class="m-card"><div class="m-name">${esc(sg.m.name||'未命名车型')}</div><div class="m-meta"><span class="m-t">T ${esc(sg.m.sop)}</span><span class="m-n">${sg.evs.length} 项</span></div></div></div>`
-        : `<div class="model-chip${sepCls}" style="height:${sg.h}px;cursor:default;${sepVar}${chipVars}" title="这些滑块未关联车型，无 T 参照"><div class="m-card"><div class="m-name">未指定车型</div><div class="m-meta"><span class="m-t">无 T 参照</span><span class="m-n">${sg.evs.length} 项</span></div></div></div>`;
+        ? `<div class="model-chip${sepCls}" style="height:${sg.h}px;${sepVar}${chipVars}" data-model="${sg.m.id}" title="${tr('点击编辑车型与 SOP')}"><div class="m-card"><div class="m-name">${esc(sg.m.name?sg.m.name:tr('未命名车型'))}</div><div class="m-meta"><span class="m-t">T ${esc(sg.m.sop)}</span><span class="m-n">${sg.evs.length} ${tr('项')}</span></div></div></div>`
+        : `<div class="model-chip${sepCls}" style="height:${sg.h}px;cursor:default;${sepVar}${chipVars}" title="${tr('这些滑块未关联车型，无 T 参照')}"><div class="m-card"><div class="m-name">${tr('未指定车型')}</div><div class="m-meta"><span class="m-t">${tr('无 T 参照')}</span><span class="m-n">${sg.evs.length} ${tr('项')}</span></div></div></div>`;
     });
     let catCol='';
     let itemCol='';
@@ -881,12 +1202,13 @@ function render(){
     let grid='';
     colX.forEach(({x,w},i)=>{grid+=`<div class="month-cell ${i%2?'alt':''}" style="left:${x}px;width:${w}px"></div>`;});
     let bodyHTML='';
-    if(!segs.length){bodyHTML+=`<div class="seg seg-empty" style="height:62px"><span>暂无培训安排 · 按 SOP 生成 / 手动添加</span></div>`;}
+    if(!segs.length){bodyHTML+=`<div class="seg seg-empty" style="height:62px"><span>${tr('暂无培训安排 · 按 SOP 生成 / 手动添加')}</span></div>`;}
     segs.forEach((sg,idx)=>{
       const sepCls=idx<segs.length-1?' model-sep':'';
       const sepVar=idx<segs.length-1?`--sep-color:${b.color};--sep-soft:${b.soft};`:'';
-      bodyHTML+=`<div class="seg${sepCls}" style="height:${sg.h}px;${sepVar}">`;
-      sg.laid.forEach(({e,s,en,t,row})=>{bodyHTML+=barHTML(e,b,range,px,(sg.rowTop[row]||0)+4+t*ROW_BASE,Math.max(0,s)+3,Math.max(96,en-s+px-6));});
+      const segData=`data-model="${sg.m?esc(sg.m.id):''}" data-rows='${JSON.stringify(sg.rowTop)}' data-rowh='${JSON.stringify(sg.rowH)}'`;
+      bodyHTML+=`<div class="seg${sepCls}" ${segData} style="height:${sg.h}px;${sepVar}">`;
+      sg.laid.forEach(({e,s,en,t,row,w})=>{bodyHTML+=barHTML(e,b,range,px,(sg.rowTop[row]||0)+4+t*ROW_BASE,Math.max(0,s)+3,w);});
       bodyHTML+='</div>';
     });
     html+=`<div class="lane-row"><div class="lane-label">${labelHTML}</div><div class="lane-body" data-brand="${b.key}" style="width:${totalW}px;height:${bodyH}px"><div class="grid-bg">${grid}</div>${bodyHTML}</div></div>`;
@@ -901,7 +1223,15 @@ function render(){
   });
   tlineHTML+='</div>';
 
-  board.innerHTML=html+tlineHTML;
+  // 当前时间节点（今天）：高亮虚线贯穿时间轴，表头上方带「今天 · 日期」标记
+  const todayStr=fmtDate(new Date());
+  const nowX=xOf(todayStr,range,px);
+  let nowHTML='';
+  if(todayStr>=range.start&&todayStr<=range.end){
+    nowHTML=`<div class="now-layer"><div class="now-line" style="left:${nowX}px"><div class="now-line-dash"></div><div class="now-tag">${tr('今天')} · ${todayStr}</div></div></div>`;
+  }
+
+  board.innerHTML=html+tlineHTML+nowHTML;
   bindDnD(range,px);
 }
 
@@ -934,30 +1264,63 @@ function bindDnD(range,px){
       e.preventDefault();
       hideHoverTip();
       const startX=e.clientX,startY=e.clientY;const origStart=ev.start,origEnd=ev.end,origBrand=ev.brand;
+      const origModel=ev.modelId||null,origWork=workRowOf(ev);
+      const origTopPx=parseFloat(g.style.top)||0;
       const span=Math.max(0,diffDays(origStart,origEnd));
+      // 预览面板可能整体缩放页面：getBoundingClientRect 是缩放后的视口尺寸，
+      // 而 style.top / px / data-rows 都是未缩放的布局像素。拖动前算出缩放比，
+      // 把鼠标位移与落点坐标统一换算回布局像素，缩放环境下才能正确换行。
+      const gr=g.getBoundingClientRect();
+      const scale=(g.offsetWidth>0&&gr.width>0)?gr.width/g.offsetWidth:1;
       let moved=false,newStart=origStart,newEnd=origEnd,newBrand=origBrand;
+      let newModel=origModel,newWork=origWork;
       g.classList.add('dragging');
       const onMove=me=>{
-        const dx=me.clientX-startX,dy=me.clientY-startY;
+        const dx=(me.clientX-startX)/scale,dy=(me.clientY-startY)/scale;
         if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true;
         const deltaDays=Math.round(dx/px);
         if(act==='move'){
           newStart=fmtDate(addDays(new Date(origStart),deltaDays));newEnd=fmtDate(addDays(new Date(origStart),deltaDays+span));
-          const bodies=[...document.querySelectorAll('.lane-body')];
-          const over=bodies.find(B=>{const r=B.getBoundingClientRect();return me.clientX>=r.left&&me.clientX<=r.right&&me.clientY>=r.top&&me.clientY<=r.bottom;});
-          if(over)newBrand=over.dataset.brand;
+          // 上下拖动：按落点段/行更新车型、工作事项行与品牌，并让品牌色跟随落点
+          const segs=[...document.querySelectorAll('.seg[data-rows]')];
+          const overSeg=segs.find(S=>{const r=S.getBoundingClientRect();return me.clientX>=r.left&&me.clientX<=r.right&&me.clientY>=r.top&&me.clientY<=r.bottom;});
+          if(overSeg){
+            const lane=overSeg.closest('.lane-body');
+            newBrand=lane?lane.dataset.brand:origBrand;
+            newModel=overSeg.dataset.model||null;
+            const rows=JSON.parse(overSeg.dataset.rows||'[]');
+            const sr=overSeg.getBoundingClientRect();
+            const segScale=(overSeg.offsetWidth>0&&sr.width>0)?sr.width/overSeg.offsetWidth:scale;
+            const relY=(me.clientY-sr.top)/segScale;
+            let rr=0;for(let i=0;i<rows.length;i++){if(relY>=rows[i]-2)rr=i;}
+            newWork=rr;
+            const bc=BMAP[newBrand]?BMAP[newBrand].color:null;
+            if(bc)g.style.setProperty('--brand-color',bc);
+          }else{
+            newBrand=origBrand;newModel=origModel;newWork=origWork;
+            if(BMAP[origBrand])g.style.setProperty('--brand-color',BMAP[origBrand].color);
+          }
         }else if(act==='resize-l'){newStart=fmtDate(addDays(new Date(origStart),deltaDays));if(newStart>origEnd)newStart=origEnd;newEnd=origEnd;}
         else if(act==='resize-r'){newEnd=fmtDate(addDays(new Date(origEnd),deltaDays));if(newEnd<origStart)newEnd=origStart;newStart=origStart;}
         const s=xOf(newStart,range,px),en=xOf(newEnd,range,px);
         g.style.left=Math.max(0,s)+3+'px';g.style.width=Math.max(26,en-s+px-6)+'px';
+        if(act==='move')g.style.top=Math.max(0,origTopPx+dy)+'px';
       };
       const onUp=()=>{
         document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);g.classList.remove('dragging');
         if(!moved){openEdit(id);return;}
         ev.start=newStart;ev.end=newEnd;
-        if(newBrand!==origBrand){ev.brand=newBrand;ev.modelId=null;}
+        if(act==='move'){
+          ev.brand=newBrand;
+          const m=newModel?state.models.find(x=>x.id===newModel):null;
+          ev.modelId=(m&&m.brand===newBrand)?newModel:null;
+          ev.work=newWork;
+        }
         save();render();
-        toast(act==='move'?'已平移「'+ev.title+'」':(act==='resize-l'?'已拉伸开始日期 · ':'已拉伸结束日期 · ')+ev.title);
+        if(act==='move'){
+          const changed=(newBrand!==origBrand)||(newModel!==origModel)||(newWork!==origWork);
+          toast(changed?'已移动「'+ev.title+'」至 '+newBrand+' · '+(WORK_ITEMS[newWork]?WORK_ITEMS[newWork].name:'新位置'):'已平移「'+ev.title+'」');
+        }else toast((act==='resize-l'?'已拉伸开始日期 · ':'已拉伸结束日期 · ')+ev.title);
       };
       document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
     });
@@ -992,7 +1355,7 @@ function updateDatePreview(){
 }
 function openEdit(id){
   state.editId=id||null;const e=id?state.events.find(x=>x.id===id):null;
-  document.getElementById('editTitle').textContent=e?'编辑滑块':'手动添加滑块';
+  document.getElementById('editTitle').textContent=e?tr('编辑滑块'):tr('手动添加滑块');
   document.getElementById('deleteBtn').style.display=e?'inline-flex':'none';
   document.getElementById('fBrand').value=e?e.brand:(state.view==='all'?'奥迪':state.view);
   fillModelOptions(false);
@@ -1139,8 +1502,7 @@ function downloadTemplate(){
 }
 
 /* ====== 事件绑定 ====== */
-document.querySelectorAll('.todo-tab').forEach(t=>t.addEventListener('click',()=>{state.todoScope=t.dataset.scope;renderTodo();}));
-document.getElementById('todoList').addEventListener('click',e=>{const it=e.target.closest('[data-edit]');if(it)openEdit(it.dataset.edit);});
+document.getElementById('todoCols').addEventListener('click',e=>{const it=e.target.closest('[data-edit]');if(it)openEdit(it.dataset.edit);});
 document.getElementById('zoomSel').addEventListener('change',e=>{const v=e.target.value;if(v==='auto')state.zoom='auto';else{state.zoom='fixed';state.px=+v;}save();render();});
 let resizeTimer;window.addEventListener('resize',()=>{if(state.zoom!=='auto')return;clearTimeout(resizeTimer);resizeTimer=setTimeout(render,180);});
 document.getElementById('searchInput').addEventListener('input',e=>{state.search=e.target.value;render();});
@@ -1215,6 +1577,29 @@ document.getElementById('exportBtn').onclick=exportData;
 document.getElementById('templateBtn').onclick=downloadTemplate;
 document.getElementById('importBtn').onclick=()=>{document.getElementById('defaultBrand').value=state.view==='all'?'奥迪':state.view;document.getElementById('importMask').classList.add('show');};
 document.getElementById('doImportBtn').onclick=doImport;
+
+/* ====== 设置事件 ====== */
+['settingsBtn','settingsBtn2','settingsNavBtn'].forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;
+  el.onclick=openSettings;
+  el.addEventListener('mousedown',()=>setTimeout(()=>{if(!document.getElementById('settingsMask').classList.contains('show'))openSettings();},0));
+});
+document.getElementById('bgSwatches').addEventListener('click',e=>{
+  const b=e.target.closest('.swatch');if(!b)return;
+  prefs.bg=b.dataset.color||document.getElementById('bgCustom').value;
+  savePrefs();applyTheme();
+});
+document.getElementById('accentSwatches').addEventListener('click',e=>{
+  const b=e.target.closest('.swatch');if(!b)return;
+  prefs.accent=b.dataset.color||document.getElementById('accentCustom').value;
+  savePrefs();applyTheme();
+});
+document.getElementById('bgCustom').addEventListener('input',e=>{prefs.bg=e.target.value;savePrefs();applyTheme();});
+document.getElementById('accentCustom').addEventListener('input',e=>{prefs.accent=e.target.value;savePrefs();applyTheme();});
+document.getElementById('langSel').addEventListener('change',e=>{prefs.lang=e.target.value;savePrefs();applyTheme();applyLanguage();render();});
+document.getElementById('fontSel').addEventListener('change',e=>{prefs.font=e.target.value;savePrefs();applyTheme();});
+document.getElementById('resetPrefsBtn').onclick=()=>{prefs={...DEFAULT_PREFS};savePrefs();applyTheme();applyLanguage();render();toast(tr('已恢复默认设置'));};
+
 document.addEventListener('click',e=>{
   if(e.target.dataset.close!==undefined)closeAll();
   if(e.target.classList.contains('mask'))closeAll();
@@ -1222,11 +1607,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
 
+loadPrefs();
 load();
 initViewFromQuery();
 initSidebar();
 applyWorkCols();
 fillBrandSelects();
+applyTheme();
+applyLanguage();
 document.getElementById('zoomSel').value=state.zoom==='auto'?'auto':String(state.px);
 render();
 </script>
