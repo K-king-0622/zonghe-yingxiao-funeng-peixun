@@ -27,6 +27,16 @@ alter table public.workbench_login_attempts enable row level security;
 revoke all on public.workbench_login_attempts from public, anon, authenticated;
 grant select, insert, update, delete on public.workbench_login_attempts to service_role;
 
+-- Only a hash of each short-lived bearer token is stored in the database.
+create table if not exists public.workbench_access_tokens (
+  token_hash text primary key check (length(token_hash) = 64),
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+alter table public.workbench_access_tokens enable row level security;
+revoke all on public.workbench_access_tokens from public, anon, authenticated;
+grant select, insert on public.workbench_access_tokens to service_role;
+
 create or replace function public.consume_workbench_attempt(p_fingerprint_hash text)
 returns table (allowed boolean, attempts_left integer)
 language plpgsql

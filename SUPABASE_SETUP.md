@@ -4,7 +4,7 @@
 
 ## 1. 初始化共享数据库
 
-在 Supabase 项目 `ljorpprwkgxnwyroebrh` 的 SQL Editor 中执行 [`supabase/schema.sql`](supabase/schema.sql)。这会建立一条空白共享工作台记录和答题频率限制表。原来的 `training_data` 表不会被删除或清空。
+在 Supabase 项目 `ljorpprwkgxnwyroebrh` 的 SQL Editor 中执行 [`supabase/schema.sql`](supabase/schema.sql)。这会建立一条空白共享工作台记录、答题频率限制表和短期访问令牌摘要表。原来的 `training_data` 表不会被删除或清空。
 
 新共享数据初始包含空品牌、空车型和空事项；工作台打开后会使用共享记录覆盖本机旧内容。本机旧内容会先备份到浏览器 `localStorage`。
 
@@ -12,9 +12,9 @@
 
 在 Supabase Dashboard 打开 **Edge Functions → Secrets**，添加以下服务端密钥：
 
-- `WORKBENCH_QUESTION`：展示给访问者的问题。
+- `WORKBENCH_QUESTION`：展示给访问者的问题。使用 `base64:` 前缀加 UTF-8 Base64 文本，避免控制台对中文环境变量的编码差异。
 - `WORKBENCH_ANSWER`：正确答案。比较时会忽略首尾空格和英文字母大小写。
-- `WORKBENCH_TOKEN_SECRET`：至少 32 个字符的随机密钥，用于签发短期访问凭证。
+- `WORKBENCH_TOKEN_SECRET`：至少 32 个字符的随机密钥，用于生成答题限流所用的地址摘要。
 
 不要把答案或令牌密钥写进 `index.html`、GitHub 仓库或网页配置。答题接口对每个网络地址限制为 15 分钟最多 10 次尝试。
 
@@ -28,7 +28,7 @@ supabase link --project-ref ljorpprwkgxnwyroebrh
 supabase functions deploy workbench
 ```
 
-函数配置在 [`supabase/config.toml`](supabase/config.toml)，它关闭 Supabase 默认 JWT 网关校验，因为网页用问题答案换取函数自行签发的短期凭证。函数内仍会验证凭证；只有函数使用 Supabase Secret/Service Role key 访问数据库，浏览器只能调用函数。
+函数配置在 [`supabase/config.toml`](supabase/config.toml)，它关闭 Supabase 默认 JWT 网关校验，因为网页用问题答案换取短期访问凭证。凭证由服务端随机生成，数据库只保存其 SHA-256 摘要，并在 8 小时后失效；只有函数使用 Supabase Secret/Service Role key 访问数据库，浏览器只能调用函数。
 
 ## 4. 验证网页
 

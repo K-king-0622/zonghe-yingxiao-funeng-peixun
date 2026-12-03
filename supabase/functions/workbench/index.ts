@@ -31,36 +31,15 @@ function base64url(bytes: Uint8Array) {
   return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
-function decodeBase64url(value: string) {
-  const padded = value.replaceAll("-", "+").replaceAll("_", "/") + "=".repeat((4 - value.length % 4) % 4);
-  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+function decodeQuestion(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed.startsWith("base64:")) return trimmed;
+  const binary = atob(trimmed.slice("base64:".length));
+  return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
 }
 
-function hmacKey(secret: string) {
-  return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
-
-async function issueToken(secret: string) {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64url(encoder.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
-  const payload = base64url(encoder.encode(JSON.stringify({ iss: "training-workbench", scope: "workbench", exp: now + TOKEN_LIFETIME_SECONDS })));
-  const unsigned = header + "." + payload;
-  const signature = await crypto.subtle.sign("HMAC", await hmacKey(secret), encoder.encode(unsigned));
-  return unsigned + "." + base64url(new Uint8Array(signature));
-}
-
-async function tokenIsValid(token: string, secret: string) {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return false;
-    const header = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[0])));
-    const payload = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[1])));
-    if (header.alg !== "HS256" || header.typ !== "JWT") return false;
-    const verified = await crypto.subtle.verify("HMAC", await hmacKey(secret), decodeBase64url(parts[2]), encoder.encode(parts[0] + "." + parts[1]));
-    return verified && payload.iss === "training-workbench" && payload.scope === "workbench" && Number(payload.exp) > Math.floor(Date.now() / 1000);
-  } catch {
-    return false;
-  }
+function issueToken() {
+  return base64url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
 function answerMatches(actual: string, expected: string) {
@@ -96,7 +75,8 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const question = Deno.env.get("WORKBENCH_QUESTION")?.trim();
+    const questionValue = Deno.env.get("WORKBENCH_QUESTION") || "";
+    const question = decodeQuestion(questionValue);
     const answer = Deno.env.get("WORKBENCH_ANSWER")?.trim();
     const secret = Deno.env.get("WORKBENCH_TOKEN_SECRET");
     if (!question || !answer || !secret || secret.length < 32) {
@@ -113,13 +93,24 @@ Deno.serve(async (req) => {
       if (typeof body.answer !== "string" || !answerMatches(body.answer, answer)) {
         return respond({ error: "答案不正确，请再试一次。" }, 401, cors.headers);
       }
+      const token = issueToken();
+      const expiresAt = new Date(Date.now() + TOKEN_LIFETIME_SECONDS * 1000).toISOString();
+      const { error: tokenError } = await admin.from("workbench_access_tokens").insert({
+        token_hash: await sha256(token),
+        expires_at: expiresAt,
+      });
+      if (tokenError) throw tokenError;
       const { error: clearError } = await admin.rpc("clear_workbench_attempt", { p_fingerprint_hash: key });
       if (clearError) console.error("Unable to clear answer attempts", clearError.message);
-      return respond({ token: await issueToken(secret), expiresIn: TOKEN_LIFETIME_SECONDS }, 200, cors.headers);
+      return respond({ token, expiresIn: TOKEN_LIFETIME_SECONDS }, 200, cors.headers);
     }
 
     const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1] || "";
-    if (!await tokenIsValid(bearer, secret)) return respond({ error: "访问凭证无效或已过期，请重新答题。" }, 401, cors.headers);
+    if (!/^[A-Za-z0-9_-]{43}$/.test(bearer)) return respond({ error: "访问凭证无效或已过期，请重新答题。" }, 401, cors.headers);
+    const { data: accessToken, error: tokenError } = await admin.from("workbench_access_tokens")
+      .select("expires_at").eq("token_hash", await sha256(bearer)).gt("expires_at", new Date().toISOString()).maybeSingle();
+    if (tokenError) throw tokenError;
+    if (!accessToken) return respond({ error: "访问凭证无效或已过期，请重新答题。" }, 401, cors.headers);
 
     if (body?.action === "read") {
       const { data, error } = await admin.from("shared_workbench").select("data,revision").eq("id", 1).single();
