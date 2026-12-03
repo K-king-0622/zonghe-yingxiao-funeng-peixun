@@ -1606,7 +1606,7 @@ document.getElementById('resetPrefsBtn').onclick=()=>{prefs={...DEFAULT_PREFS};s
 document.addEventListener('click',e=>{
   if(e.target.dataset.close!==undefined)closeAll();
   if(e.target.classList.contains('mask'))closeAll();
-  const s=e.target.closest('[data-model]');if(s){e.stopPropagation();openModels();}
+  const s=e.target.closest('.model-chip[data-model]');if(s){e.stopPropagation();openModels();}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
 
