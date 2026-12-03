@@ -190,7 +190,13 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .brand-cell{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px;position:relative;border-bottom:1px solid var(--border)}
 .bname{font-size:13.5px;font-weight:700;letter-spacing:.8px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .bname i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
-.model-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:center;gap:0;padding:9px 8px;border-bottom:0;cursor:pointer;overflow:hidden;position:relative}
+.model-chip{box-sizing:border-box;flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:center;gap:0;padding:9px 8px;border-bottom:0;cursor:pointer;overflow:hidden;position:relative}
+.model-chip.compact{padding:3px 8px}
+.model-chip.compact .m-card{gap:2px;padding:2px 5px}
+.model-chip.compact .m-name{font-size:11.5px;line-height:1.1}
+.model-chip.compact .m-meta{flex-wrap:nowrap;gap:2px}
+.model-chip.compact .m-t,.model-chip.compact .m-n{font-size:8.5px}
+.model-chip.compact .m-t{padding:0 4px}
 .model-chip:hover{background:transparent}
 /* 车型卡片：品牌色淡底 + 圆角 + 轻微阴影，与右侧滑块卡片形成呼应；框体纵向撑满整个车型段 */
 .m-card{position:relative;z-index:1;flex:1 1 auto;align-self:stretch;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--chip-soft,#f8fafc);border:1px solid var(--chip-border,#e2e8f0);border-radius:9px;padding:10px 8px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -1199,9 +1205,9 @@ function workColsHTML(h,isEmpty,rowH,sep){
   const heights=Array.isArray(rowH)&&rowH.length===WORK_ITEMS.length?rowH:WORK_ITEMS.map(()=>ROW_BASE);
   const style=`grid-template-rows:${heights.map(v=>v+'px').join(' ')};height:${h}px;${sepVar}`;
   let cat='',item='';
-  WORK_ITEMS.forEach(w=>{
-    if(w.cat)cat+=`<div class="work-cell cat" style="grid-row:span ${w.span||1}">${esc(w.cat)}</div>`;
-    item+=`<div class="work-cell item"><span title="${esc(w.name)}">${esc(w.name)}</span></div>`;
+  WORK_ITEMS.forEach((w,index)=>{
+    if(w.cat)cat+=`<div class="work-cell cat" style="grid-row:${index+1} / span ${w.span||1}">${esc(w.cat)}</div>`;
+    item+=`<div class="work-cell item" style="grid-row:${index+1}"><span title="${esc(w.name)}">${esc(w.name)}</span></div>`;
   });
   return {cat:`<div class="work-grid${sepCls}" style="${style}">${cat}</div>`,item:`<div class="work-grid${sepCls}" style="${style}">${item}</div>`};
 }
@@ -1288,6 +1294,7 @@ function render(){
       // 按左侧工作事项行分组：每个滑块落到它对应的工作事项行，行内重叠再分排
       const rows=WORK_ITEMS.map(()=>[]);
       sg.evs.forEach(e=>{const r=workRowOf(e);rows[r].push(e);});
+      sg.empty=sg.evs.length===0;
       sg.laid=[];sg.rowH=[];
       rows.forEach((evs,r)=>{
         const lanes=[],laid=[];
@@ -1308,10 +1315,12 @@ function render(){
           laid.push({e,s,en,t,row:r,w});
         });
         laid.forEach(o=>sg.laid.push(o));
-        // 行高 = 行内分排数 × 单排高；至少 1 行，保证左侧工作事项文字可读
-        sg.rowH[r]=Math.max(lanes.length,1)*ROW_BASE+8;
+        // 空工作事项行折叠为 0 高；只有有滑块的行才占用行高。
+        sg.rowH[r]=lanes.length?lanes.length*ROW_BASE+8:0;
       });
       sg.h=sg.rowH.reduce((a,v)=>a+v,0);
+      // 保留无培训事项车型的最小展示高度，避免车型名称消失。
+      if(!sg.h)sg.h=62;
       // 计算每行在段内的顶部偏移，供滑块定位
       sg.rowTop=[];let acc=0;sg.rowH.forEach(hh=>{sg.rowTop.push(acc);acc+=hh;});
     });
@@ -1328,14 +1337,15 @@ function render(){
       const sepCls=sep?' model-sep':'';
       const sepVar=sep?`--sep-color:${b.color};--sep-soft:${b.soft};`:'';
       const chipVars=`--chip-soft:${b.soft};--chip-border:${b.color}2e;--chip-accent:${b.color};--chip-text:${b.text};`;
+      const compact=sg.h<=72?' compact':'';
       brandCol+=sg.m
-        ? `<div class="model-chip${sepCls}" style="height:${sg.h}px;${sepVar}${chipVars}" data-model="${sg.m.id}" title="${tr('点击编辑车型与 SOP')}"><div class="m-card"><div class="m-name">${esc(sg.m.name?sg.m.name:tr('未命名车型'))}</div><div class="m-meta"><span class="m-t">T ${esc(sg.m.sop)}</span><span class="m-n">${sg.evs.length} ${tr('项')}</span></div></div></div>`
-        : `<div class="model-chip${sepCls}" style="height:${sg.h}px;cursor:default;${sepVar}${chipVars}" title="${tr('这些滑块未关联车型，无 T 参照')}"><div class="m-card"><div class="m-name">${tr('未指定车型')}</div><div class="m-meta"><span class="m-t">${tr('无 T 参照')}</span><span class="m-n">${sg.evs.length} ${tr('项')}</span></div></div></div>`;
+        ? `<div class="model-chip${compact}${sepCls}" style="height:${sg.h}px;${sepVar}${chipVars}" data-model="${sg.m.id}" title="${tr('点击编辑车型与 SOP')}"><div class="m-card"><div class="m-name">${esc(sg.m.name?sg.m.name:tr('未命名车型'))}</div><div class="m-meta"><span class="m-t">T ${esc(sg.m.sop)}</span><span class="m-n">${sg.evs.length} ${tr('项')}</span></div></div></div>`
+        : `<div class="model-chip${compact}${sepCls}" style="height:${sg.h}px;cursor:default;${sepVar}${chipVars}" title="${tr('这些滑块未关联车型，无 T 参照')}"><div class="m-card"><div class="m-name">${tr('未指定车型')}</div><div class="m-meta"><span class="m-t">${tr('无 T 参照')}</span><span class="m-n">${sg.evs.length} ${tr('项')}</span></div></div></div>`;
     });
     let catCol='';
     let itemCol='';
     if(empty){const wc=workColsHTML(62,true);catCol+=wc.cat;itemCol+=wc.item;}
-    segs.forEach((sg,idx)=>{const wc=workColsHTML(sg.h,false,sg.rowH,idx<segs.length-1?{color:b.color,soft:b.soft}:null);catCol+=wc.cat;itemCol+=wc.item;});
+    segs.forEach((sg,idx)=>{const wc=workColsHTML(sg.h,sg.empty,sg.rowH,idx<segs.length-1?{color:b.color,soft:b.soft}:null);catCol+=wc.cat;itemCol+=wc.item;});
     const labelHTML=`<div class="label-col brandonly-col">${brandOnlyHTML}</div><div class="label-col brand-col">${brandCol}</div><div class="label-col cat-col">${catCol}</div><div class="label-col item-col">${itemCol}</div>`;
 
     let grid='';
