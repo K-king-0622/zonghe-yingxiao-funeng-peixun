@@ -3,7 +3,6 @@
 <meta data-page-node-id="uYHt22YHgkWCR1S1HuIgPD" charset="UTF-8" style="box-sizing:border-box;margin:0;padding:0">
 <meta data-page-node-id="n3zSISHaTbCmMpFMlfUIvB" name="viewport" content="width=device-width, initial-scale=1.0" style="box-sizing:border-box;margin:0;padding:0">
 <title data-page-node-id="fs1ljW8ld239SMGGD6hm25" data-pnid-children="7Sa0ZEWlEtpHsSFuDwy0PZ" style="box-sizing:border-box;margin:0;padding:0">综合营销赋能培训管道</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-page-node-id="26e7lXiPDUshgJwHGAHQb4" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" style="box-sizing:border-box;margin:0;padding:0"></script>
 <style data-page-node-id="7b7TaICZFKBo9OXJEYrwrE" data-pnid-children="DckDEXNzWy9YpCWMc9DRSY" style="box-sizing:border-box;margin:0;padding:0">
 :root{
@@ -68,7 +67,17 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .btn.ghost:hover{background:var(--surface-2);color:var(--text)}
 .btn.danger{color:#dc2626;border-color:#fecaca}.btn.danger:hover{background:#fef2f2}
 #cloudStatus{font-size:12px;color:var(--text-muted);padding:0 4px}
-#cloudChoiceActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.access-gate{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:24px;background:rgba(15,23,42,.42);backdrop-filter:blur(5px)}
+.access-gate.show{display:grid}
+.access-card{width:min(420px,100%);padding:30px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:13px}
+.access-card .logo{margin:0 auto 3px}
+.access-card h2{text-align:center;font-size:21px}
+.access-intro{text-align:center;color:var(--text-muted);font-size:13px;line-height:1.7}
+.access-question{margin-top:8px;font-weight:650;font-size:14px;line-height:1.7}
+.access-card .field{height:42px}
+.access-card .btn{height:42px;justify-content:center}
+.access-card [hidden]{display:none}
+.access-status{min-height:20px;text-align:center;color:#b45309;font-size:12px;line-height:1.6}
 .sep{width:1px;height:22px;background:var(--border);margin:0 2px}
 .spacer{flex:1}
 .field{height:34px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;background:var(--surface);outline:none;font-size:13px}
@@ -353,7 +362,7 @@ body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!importan
     <select data-page-node-id="qRnOfmk3CiHgIGeN177eA1" class="field" id="phaseFilter" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:106px"><option data-page-node-id="2cDJSeB8rsaiYmHdJkJDO4" value="" style="box-sizing:border-box;margin:0;padding:0">全部阶段</option><option data-page-node-id="JN5S2rlFWUZmTDAQO2Dfhu" style="box-sizing:border-box;margin:0;padding:0">认知</option><option data-page-node-id="7Bw0JVYnHIyGVBSjjiytsX" style="box-sizing:border-box;margin:0;padding:0">技能</option><option data-page-node-id="tKoxUszBD5RAenFc28FmFx" style="box-sizing:border-box;margin:0;padding:0">实战</option><option data-page-node-id="i0W12CPIqQJPYzzLep7DTy" style="box-sizing:border-box;margin:0;padding:0">工具</option></select>
     <button data-page-node-id="JkxhjT9kIpjeUIpIVgWJr1" class="btn" id="importBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导入表格</button>
     <button data-page-node-id="GYbzHynGGj6xmFDt57UtmH" class="btn" id="templateBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">模板</button>
-    <button class="btn" id="cloudBtn" title="登录后在云端保存并跨设备同步">☁ 云端同步</button>
+    <button class="btn" id="cloudBtn" title="查看共享工作台储存状态">☁ 共享储存</button>
     <button data-page-node-id="cIZxkRRYBr4l55mLhtJvpS" class="btn" id="exportBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导出</button>
     <button data-page-node-id="SD8CD7pqCElGYeu9PgUzDC" class="btn" id="settingsBtn2" title="设置" data-i18n-title="设置">⚙ <span data-page-node-id="JKAkWxxLURxCoKE85S24as" data-i18n="设置">设置</span></button>
   </div>
@@ -519,27 +528,29 @@ body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!importan
   </div>
 </div>
 
-<!-- 云端同步 -->
+<!-- 共享云端储存状态 -->
 <div class="mask" id="cloudMask">
-  <div class="modal" style="width:min(560px,100%)">
-    <div class="modal-hd"><h3>云端同步设置</h3><button class="x" data-close>×</button></div>
+  <div class="modal" style="width:min(500px,100%)">
+    <div class="modal-hd"><h3>共享工作台</h3><button class="x" data-close>×</button></div>
     <div class="modal-bd">
-      <div class="tip" style="margin-top:0">使用免费的 Supabase 数据库储存培训日程。每个账号只能读取自己的数据。请先在 Supabase 执行项目中的 <code>supabase/schema.sql</code>，再填写连接信息。</div>
-      <div class="form-item" style="margin-top:14px"><label for="cloudUrl">Project URL</label><input id="cloudUrl" type="url" placeholder="https://你的项目.supabase.co" autocomplete="url"></div>
-      <div class="form-item" style="margin-top:11px"><label for="cloudAnonKey">Publishable / anon key（公开密钥）</label><input id="cloudAnonKey" type="password" placeholder="sb_publishable_… 或旧版 anon key" autocomplete="off"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="saveCloudConfigBtn">保存连接配置</button></div>
-      <div style="height:1px;background:var(--border);margin:16px 0"></div>
-      <div class="form-item"><label for="cloudEmail">邮箱</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
-      <div class="form-item" style="margin-top:11px"><label for="cloudPassword">密码</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="至少 8 位"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn primary" id="cloudLoginBtn">登录并同步</button>
-        <button class="btn" id="cloudSignupBtn">创建账号</button>
-        <button class="btn danger" id="cloudLogoutBtn" style="display:none">退出登录</button>
-      </div>
-      <div class="tip" id="cloudStatus" role="status" aria-live="polite" style="margin-top:13px">当前仅保存在此浏览器。填写 Supabase 配置并登录后可启用云端储存。</div>
-      <div id="cloudChoiceActions"></div>
+      <div class="tip" style="margin-top:0">所有通过验证的人都在维护同一份培训数据。修改会自动保存到云端；重新打开页面可载入其他人最新保存的内容。</div>
+      <div class="tip" id="cloudStatus" role="status" aria-live="polite" style="margin-top:13px">正在连接共享储存…</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn primary" id="reauthCloudBtn">重新验证答案</button></div>
     </div>
   </div>
+</div>
+
+<div class="access-gate show" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+  <form class="access-card" id="accessForm">
+    <div class="logo" aria-hidden="true">培</div>
+    <h2 id="accessTitle">进入培训工作台</h2>
+    <p class="access-intro">回答问题即可进入。所有答对的人都可以共同维护这份工作台。</p>
+    <label class="access-question" id="accessQuestion" for="accessAnswer">正在连接验证服务…</label>
+    <input class="field" id="accessAnswer" type="text" autocomplete="off" placeholder="请输入答案" disabled>
+    <button class="btn primary" id="verifyAccessBtn" type="submit" disabled>验证并进入</button>
+    <button class="btn" id="retryAccessBtn" type="button" hidden>重试连接</button>
+    <div class="access-status" id="accessStatus" role="status" aria-live="polite"></div>
+  </form>
 </div>
 
 <div data-page-node-id="E86hzaFEo5Ljpe77Ipenrs" id="toast" style="box-sizing:border-box;margin:0;padding:0;position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);z-index:200;opacity:0;pointer-events:none;transition:.25s"><div data-page-node-id="GA1X3YKqofFcfsqj7br2Ev" class="toast-in" style="box-sizing:border-box;margin:0;padding:10px 18px;background:#1e293b;color:#fff;border-radius:9px;font-size:13px;box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06)"><span data-page-node-id="Inn8mhH9unb4uD0vuhGJDR" id="toastMsg" style="box-sizing:border-box;margin:0;padding:0"></span></div></div>
@@ -838,11 +849,8 @@ function standardEventsFor(m){
   if(!m||!m.sop)return [];
   return AUTO_TEMPLATE.map(t=>({id:uid(),brand:m.brand,modelId:m.id,phase:t.phase,title:t.title,start:colToDate(m.sop,t.cs),end:colToDate(m.sop,t.ce),category:t.category,location:t.location,status:'待准备',audience:t.audience,note:t.note,work:TEMPLATE_WORK[t.key]}));
 }
-/* ====== 示例数据：奥迪/华境清空；红旗新H9 用标准模板 ====== */
-function sampleData(){
-  const h9={id:uid(),brand:'红旗',name:'新H9',sop:'2026-11-26'};
-  return {models:[h9],events:standardEventsFor(h9)};
-}
+/* ====== 初始数据：保留默认品牌，车型和培训事项从空白开始 ====== */
+function sampleData(){return {models:[],events:[]};}
 
 /* ====== 状态 & 存储 ====== */
 let state={brands:[],models:[],events:[],zoom:'auto',px:5,search:'',status:'',phase:'',todoScope:'week',editId:null,view:'all',catVisible:false,itemVisible:false,monthFilter:null};
@@ -921,11 +929,21 @@ function migrateV3(){
     return {models,events};
   }catch(e){return null;}
 }
+function isUntouchedStarterData(s){
+  const models=Array.isArray(s.models)?s.models:[],events=Array.isArray(s.events)?s.events:[];
+  if(models.length!==1||events.length!==AUTO_TEMPLATE.length||(s.brands||[]).length)return false;
+  const model=models[0];
+  if(model.brand!=='红旗'||model.name!=='新H9'||model.sop!=='2026-11-26')return false;
+  const eventKey=e=>JSON.stringify([e.brand,e.modelId===model.id,e.phase,e.title,e.start,e.end,e.category,e.location,e.status,e.audience,e.note,e.work]);
+  const expected=standardEventsFor(model).map(eventKey).sort(),actual=events.map(eventKey).sort();
+  return expected.every((key,i)=>key===actual[i]);
+}
 function load(){
   try{
     const raw=localStorage.getItem(STORE_KEY);
     if(raw){const s=JSON.parse(raw);if(s&&Array.isArray(s.events)){
-      state.events=s.events;state.models=Array.isArray(s.models)?s.models:[];
+      const clearStarter=isUntouchedStarterData(s);
+      state.events=clearStarter?[]:s.events;state.models=clearStarter?[]:(Array.isArray(s.models)?s.models:[]);
       state.brands=Array.isArray(s.brands)?s.brands:[];rebuildBrands();
       if(s.zoom)state.zoom=s.zoom;if(s.px)state.px=s.px;
       if(s.view==='all'||BRANDS.some(b=>b.key===s.view))state.view=s.view;
@@ -939,52 +957,29 @@ function load(){
   const d=sampleData();state.models=d.models;state.events=d.events;migrateStandard();save();
 }
 function stateSnapshot(){return {events:state.events,models:state.models,brands:state.brands,zoom:state.zoom,px:state.px,view:state.view,catVisible:state.catVisible,itemVisible:state.itemVisible};}
+let storageWriteWarningShown=false;
 function save(){
   const data=stateSnapshot();
-  try{localStorage.setItem(STORE_KEY,JSON.stringify(data));}catch(e){}
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(data));storageWriteWarningShown=false;}
+  catch(e){if(!storageWriteWarningShown){toast('浏览器本机储存失败，刷新后更改可能丢失');storageWriteWarningShown=true;}}
   scheduleCloudSave(data);
 }
-/* ====== Supabase 云端存储 ====== */
-const CLOUD_CONFIG_KEY='training_swimlane_supabase_config_v1';
-const CLOUD_BACKUP_PREFIX='training_swimlane_v4_precloud_';
-const DEFAULT_SUPABASE_CONFIG={url:'https://ljorpprwkgxnwyroebrh.supabase.co',anonKey:'sb_publishable_FxIk0VWRpQZDsjdYCTP_5g_xFp2KNXe'}; // Supabase 公开客户端配置；表访问由登录态和 RLS 策略保护
-const cloud={client:null,user:null,revision:null,ready:false,pendingRow:null,saveTimer:null,writeQueue:Promise.resolve(),resolving:null,loadError:null};
-function cloudConfig(){
-  try{const saved=JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY)||'{}');return {url:saved.url||DEFAULT_SUPABASE_CONFIG.url,anonKey:saved.anonKey||DEFAULT_SUPABASE_CONFIG.anonKey};}catch(e){return {...DEFAULT_SUPABASE_CONFIG};}
-}
+/* ====== 共享工作台云端储存 ====== */
+const DEFAULT_SUPABASE_CONFIG={url:'https://ljorpprwkgxnwyroebrh.supabase.co',anonKey:'sb_publishable_FxIk0VWRpQZDsjdYCTP_5g_xFp2KNXe'};
+const CLOUD_FUNCTION_URL=DEFAULT_SUPABASE_CONFIG.url+'/functions/v1/workbench';
+const CLOUD_TOKEN_KEY='training_swimlane_shared_access_v1';
+const CLOUD_BACKUP_PREFIX='training_swimlane_v4_preshared_';
+const cloud={token:null,revision:null,ready:false,blocked:false,saveTimer:null,writeQueue:Promise.resolve()};
 function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
-function refreshCloudButton(){
-  const btn=document.getElementById('cloudBtn');if(!btn)return;
-  btn.textContent=cloud.ready?'☁ 已同步':cloud.user?'☁ 选择数据':'☁ 云端同步';
-  document.getElementById('cloudLogoutBtn').style.display=cloud.user?'inline-flex':'none';
-}
-function openCloudSettings(){
-  const cfg=cloudConfig();document.getElementById('cloudUrl').value=cfg.url;document.getElementById('cloudAnonKey').value=cfg.anonKey;
-  if(cloud.user){document.getElementById('cloudEmail').value=cloud.user.email||'';setCloudStatus(cloud.ready?'已连接：'+(cloud.user.email||'当前账号')+'。修改会自动保存到云端。':cloud.pendingRow?'云端已有数据，请选择下面的数据来源。':cloud.loadError?'云端读取失败：'+cloud.loadError+'。可点“重试读取云端数据”。':'登录成功，请选择是否把本机数据上传到云端。');}
-  else setCloudStatus(cloud.client?'已配置 Supabase。输入邮箱和密码登录，或创建账号。':'当前仅保存在此浏览器。填写 Supabase 配置并登录后可启用云端储存。');
-  refreshCloudButton();document.getElementById('cloudMask').classList.add('show');
-}
-function initCloudClient(){
-  const cfg=cloudConfig();
-  if(!cfg.url||!cfg.anonKey)return false;
-  if(!window.supabase||!window.supabase.createClient){setCloudStatus('Supabase 客户端未加载，请检查网络后刷新页面。');return false;}
-  try{
-    cloud.client=window.supabase.createClient(cfg.url,cfg.anonKey);
-    cloud.client.auth.onAuthStateChange((event,session)=>{
-      cloud.user=session&&session.user?session.user:null;refreshCloudButton();
-      if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&cloud.user)setTimeout(()=>prepareCloudSync(),0);
-      if(event==='SIGNED_OUT'){cloud.ready=false;cloud.revision=null;cloud.pendingRow=null;setCloudStatus('已退出。当前数据仍保存在此浏览器。');document.getElementById('cloudChoiceActions').innerHTML='';refreshCloudButton();}
-    });
-    return true;
-  }catch(e){setCloudStatus('Supabase 配置无效：'+e.message);return false;}
-}
-function backupLocalBeforeCloud(){
-  const raw=localStorage.getItem(STORE_KEY);if(!raw)return;
-  const key=CLOUD_BACKUP_PREFIX+new Date().toISOString().replace(/[:.]/g,'-');
-  try{localStorage.setItem(key,raw);}catch(e){console.warn('无法创建本机数据备份',e);}
-}
+function setAccessStatus(text){const el=document.getElementById('accessStatus');if(el)el.textContent=text;}
+function storedAccessToken(){try{return sessionStorage.getItem(CLOUD_TOKEN_KEY);}catch(e){return null;}}
+function storeAccessToken(token){try{sessionStorage.setItem(CLOUD_TOKEN_KEY,token);}catch(e){console.warn('无法在此标签页保存访问凭证',e);}}
+function clearStoredAccessToken(){try{sessionStorage.removeItem(CLOUD_TOKEN_KEY);}catch(e){}}
+function refreshCloudButton(){const btn=document.getElementById('cloudBtn');if(btn)btn.textContent=cloud.ready?'☁ 已同步':'☁ 共享储存';}
+function openCloudSettings(){setCloudStatus(cloud.ready?'共享数据已连接，当前版本 '+cloud.revision+'。本机修改会自动保存。':'共享储存尚未连接。请重新验证答案或检查服务配置。');document.getElementById('cloudMask').classList.add('show');}
+function backupLocalBeforeCloud(){const raw=localStorage.getItem(STORE_KEY);if(!raw)return;const key=CLOUD_BACKUP_PREFIX+new Date().toISOString().replace(/[:.]/g,'-');try{localStorage.setItem(key,raw);}catch(e){console.warn('无法创建本机数据备份',e);}}
 function applySnapshot(s){
-  if(!s||!Array.isArray(s.events))throw new Error('数据格式不正确');
+  if(!s||!Array.isArray(s.events))throw new Error('共享数据格式不正确');
   state.events=s.events;state.models=Array.isArray(s.models)?s.models:[];state.brands=Array.isArray(s.brands)?s.brands:[];rebuildBrands();
   if(s.zoom)state.zoom=s.zoom;if(s.px)state.px=s.px;
   if(s.view==='all'||BRANDS.some(b=>b.key===s.view))state.view=s.view;
@@ -992,97 +987,65 @@ function applySnapshot(s){
   if(typeof s.itemVisible==='boolean')state.itemVisible=s.itemVisible;
   applyWorkCols();fillBrandSelects();document.getElementById('zoomSel').value=state.zoom==='auto'?'auto':String(state.px);render();
 }
-function chooseCloudSource(row){
-  cloud.pendingRow=row||null;cloud.ready=false;cloud.loadError=null;
-  const actions=document.getElementById('cloudChoiceActions');
-  if(row){
-    setCloudStatus('云端已有 '+((row.data.events||[]).length)+' 条工作事项、'+((row.data.models||[]).length)+' 个车型；本机有 '+state.events.length+' 条工作事项、'+state.models.length+' 个车型。请选择本次使用的数据。');
-    actions.innerHTML='<button class="btn primary" id="useCloudDataBtn">使用云端数据</button><button class="btn" id="uploadLocalDataBtn">将本机数据覆盖到云端</button>';
-    document.getElementById('useCloudDataBtn').onclick=useCloudData;
-    document.getElementById('uploadLocalDataBtn').onclick=uploadLocalData;
-  }else{
-    setCloudStatus('该账号还没有云端数据。本机有 '+state.events.length+' 条工作事项、'+state.models.length+' 个车型。选择上传以完成首次迁移。');
-    actions.innerHTML='<button class="btn primary" id="uploadLocalDataBtn">上传本机数据并启用同步</button><button class="btn" id="cloudLaterBtn">稍后再说</button>';
-    document.getElementById('uploadLocalDataBtn').onclick=uploadLocalData;
-    document.getElementById('cloudLaterBtn').onclick=()=>{document.getElementById('cloudChoiceActions').innerHTML='';setCloudStatus('已登录，但云端同步尚未启用；本机数据未更改。');};
-  }
-  refreshCloudButton();document.getElementById('cloudMask').classList.add('show');
+async function cloudRequest(action,payload={},token=cloud.token){
+  const headers={'Content-Type':'application/json','apikey':DEFAULT_SUPABASE_CONFIG.anonKey};
+  if(token)headers.Authorization='Bearer '+token;
+  let response;
+  try{response=await fetch(CLOUD_FUNCTION_URL,{method:'POST',headers,body:JSON.stringify({action,...payload}),credentials:'omit'});}
+  catch(e){throw new Error('无法连接共享储存服务，请检查网络或部署状态。');}
+  let body={};try{body=await response.json();}catch(e){}
+  if(!response.ok){const error=new Error(body.error||('共享储存请求失败（HTTP '+response.status+'）'));error.status=response.status;error.body=body;throw error;}
+  return body;
 }
-async function fetchCloudRow(){
-  const {data,error}=await cloud.client.from('training_data').select('user_id,data,revision,updated_at').eq('user_id',cloud.user.id).maybeSingle();
-  if(error)throw error;return data;
+function showAccessGate(show=true){document.getElementById('accessGate').classList.toggle('show',show);}
+async function loadAccessQuestion(){
+  const questionEl=document.getElementById('accessQuestion'),answerEl=document.getElementById('accessAnswer'),retryBtn=document.getElementById('retryAccessBtn');
+  questionEl.textContent='正在连接验证服务…';answerEl.disabled=true;retryBtn.hidden=true;setAccessStatus('');
+  try{const result=await cloudRequest('question',{},null);if(!result.question)throw new Error('服务端还没有设置进入问题。');
+    questionEl.textContent=result.question;answerEl.disabled=false;document.getElementById('verifyAccessBtn').disabled=false;answerEl.focus();
+  }catch(e){questionEl.textContent='暂时无法获取进入问题';setAccessStatus(e.message+' 请联系工作台维护者完成 Supabase 配置。');retryBtn.hidden=false;}
 }
-async function prepareCloudSync(){
-  if(cloud.resolving)return cloud.resolving;
-  cloud.resolving=(async()=>{
-    cloud.ready=false;cloud.loadError=null;document.getElementById('cloudChoiceActions').innerHTML='';setCloudStatus('正在读取云端数据…');
-    try{const row=await fetchCloudRow();chooseCloudSource(row);}
-    catch(e){cloud.loadError=e.message;setCloudStatus('读取失败：'+e.message+'。请确认已执行 supabase/schema.sql。');const actions=document.getElementById('cloudChoiceActions');actions.innerHTML='<button class="btn" id="cloudRetryBtn">重试读取云端数据</button>';document.getElementById('cloudRetryBtn').onclick=()=>prepareCloudSync();document.getElementById('cloudMask').classList.add('show');}
-    finally{cloud.resolving=null;}
-  })();return cloud.resolving;
+async function loadSharedSnapshot(token){
+  const result=await cloudRequest('read',{},token);
+  if(!Number.isInteger(Number(result.revision))||!result.data||!Array.isArray(result.data.events))throw new Error('共享数据格式不正确');
+  backupLocalBeforeCloud();
+  applySnapshot(result.data);
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(stateSnapshot()));}catch(e){console.warn('无法缓存共享工作台数据',e);}
+  cloud.revision=Number(result.revision);cloud.ready=true;cloud.blocked=false;refreshCloudButton();
+  setCloudStatus('共享储存已连接，当前版本 '+cloud.revision+'。本机修改会自动保存。');
+  showAccessGate(false);setAccessStatus('');
 }
-function useCloudData(){
-  const row=cloud.pendingRow;if(!row)return;
-  try{if(!row.data||!Array.isArray(row.data.events))throw new Error('云端数据格式不正确');backupLocalBeforeCloud();localStorage.setItem(STORE_KEY,JSON.stringify(row.data));applySnapshot(row.data);cloud.revision=row.revision;cloud.pendingRow=null;cloud.ready=true;document.getElementById('cloudChoiceActions').innerHTML='';setCloudStatus('已连接：'+(cloud.user.email||'当前账号')+'。后续修改会自动保存到云端。');refreshCloudButton();closeAll();toast('已载入云端数据，本机旧数据已备份');}
-  catch(e){setCloudStatus('载入云端数据失败：'+e.message);}
-}
-async function uploadLocalData(){
-  const button=document.getElementById('uploadLocalDataBtn');if(button)button.disabled=true;
-  try{
-    const data=stateSnapshot(),row=cloud.pendingRow;
-    let result;
-    if(row){
-      result=await cloud.client.from('training_data').update({data,revision:row.revision+1,updated_at:new Date().toISOString()}).eq('user_id',cloud.user.id).eq('revision',row.revision).select('revision').maybeSingle();
-    }else{
-      result=await cloud.client.from('training_data').insert({user_id:cloud.user.id,data,revision:1}).select('revision').maybeSingle();
-    }
-    if(result.error)throw result.error;
-    if(!result.data){cloud.pendingRow=await fetchCloudRow();chooseCloudSource(cloud.pendingRow);setCloudStatus('云端数据刚刚被另一设备更新，请重新选择数据来源。');return;}
-    backupLocalBeforeCloud();cloud.revision=result.data.revision;cloud.pendingRow=null;cloud.ready=true;document.getElementById('cloudChoiceActions').innerHTML='';setCloudStatus('已连接：'+(cloud.user.email||'当前账号')+'。后续修改会自动保存到云端。');refreshCloudButton();closeAll();toast(row?'本机数据已更新到云端':'本机数据已迁移到云端');
-  }catch(e){setCloudStatus('上传失败：'+e.message+'。本机数据仍然保留。');}
-  finally{const current=document.getElementById('uploadLocalDataBtn');if(current)current.disabled=false;}
+async function verifyAccess(event){
+  event.preventDefault();const button=document.getElementById('verifyAccessBtn'),answer=document.getElementById('accessAnswer').value.trim();
+  if(!answer){setAccessStatus('请输入答案。');return;}
+  button.disabled=true;setAccessStatus('正在验证…');
+  try{const result=await cloudRequest('verify',{answer},null);if(!result.token)throw new Error('验证服务没有返回访问凭证。');
+    cloud.token=result.token;storeAccessToken(result.token);await loadSharedSnapshot(result.token);toast('已进入共享工作台');
+  }catch(e){if(e.status===401||e.status===429){setAccessStatus(e.message);}else{setAccessStatus(e.message);}}
+  finally{button.disabled=false;}
 }
 function scheduleCloudSave(data){
-  if(!cloud.ready)return;clearTimeout(cloud.saveTimer);
-  cloud.saveTimer=setTimeout(()=>{cloud.writeQueue=cloud.writeQueue.then(()=>writeCloudSnapshot(data)).catch(e=>console.error('云端保存失败',e));},650);
+  if(!cloud.ready||cloud.blocked)return;clearTimeout(cloud.saveTimer);
+  const snapshot=JSON.parse(JSON.stringify(data));
+  cloud.saveTimer=setTimeout(()=>{cloud.writeQueue=cloud.writeQueue.then(()=>writeCloudSnapshot(snapshot)).catch(e=>console.error('共享数据保存失败',e));},650);
 }
 async function writeCloudSnapshot(data){
-  if(!cloud.ready||!cloud.user)return;
-  setCloudStatus('正在保存到云端…');
-  try{
-    const nextRevision=cloud.revision+1;
-    const {data:result,error}=await cloud.client.from('training_data').update({data,revision:nextRevision,updated_at:new Date().toISOString()}).eq('user_id',cloud.user.id).eq('revision',cloud.revision).select('revision').maybeSingle();
-    if(error)throw error;
-    if(!result){cloud.ready=false;cloud.pendingRow=await fetchCloudRow();chooseCloudSource(cloud.pendingRow);setCloudStatus('发现其他设备更新了数据，请选择要保留的版本。');return;}
-    cloud.revision=result.revision;setCloudStatus('已同步到云端 · '+new Date().toLocaleTimeString());refreshCloudButton();
-  }catch(e){setCloudStatus('云端保存失败，本机已保存：'+e.message+'。打开此面板后重新登录或重新同步。');}
+  if(!cloud.ready||cloud.blocked)return;
+  setCloudStatus('正在保存共享数据…');
+  try{const result=await cloudRequest('save',{data,revision:cloud.revision});cloud.revision=Number(result.revision);setCloudStatus('已同步到云端 · '+new Date().toLocaleTimeString());refreshCloudButton();}
+  catch(e){if(e.status===409){cloud.ready=false;cloud.blocked=true;backupLocalBeforeCloud();setCloudStatus('其他人刚刚保存了新版本。当前本机改动已留在浏览器，请先导出需要保留的内容，再刷新页面载入云端最新版。');toast('检测到其他人同时更新，已阻止覆盖云端数据');}
+    else if(e.status===401){cloud.ready=false;cloud.token=null;clearStoredAccessToken();setCloudStatus('访问凭证已过期，请重新验证答案。');showAccessGate(true);await loadAccessQuestion();}
+    else setCloudStatus('云端保存失败：'+e.message+'。本机数据仍然保留。');}
 }
-async function saveCloudConfig(){
-  const url=document.getElementById('cloudUrl').value.trim().replace(/\/$/,''),anonKey=document.getElementById('cloudAnonKey').value.trim();
-  if(!/^https:\/\//.test(url)||!anonKey){setCloudStatus('请填写有效的 Project URL 和公开 publishable/anon key。');return;}
-  try{localStorage.setItem(CLOUD_CONFIG_KEY,JSON.stringify({url,anonKey}));cloud.client=null;cloud.user=null;cloud.ready=false;cloud.revision=null;cloud.pendingRow=null;cloud.loadError=null;
-    if(initCloudClient()){setCloudStatus('连接配置已保存。请输入邮箱和密码登录，或创建账号。');refreshCloudButton();}
-  }catch(e){setCloudStatus('保存配置失败：'+e.message);}
+async function reverifyAccess(){
+  cloud.ready=false;cloud.blocked=false;cloud.token=null;cloud.revision=null;clearStoredAccessToken();document.getElementById('cloudMask').classList.remove('show');document.getElementById('accessAnswer').value='';showAccessGate(true);await loadAccessQuestion();
 }
-async function loginCloud(){
-  if(!cloud.client&&!initCloudClient()){setCloudStatus('请先填写并保存 Supabase 连接配置。');return;}
-  const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;
-  if(!email||!password){setCloudStatus('请填写邮箱和密码。');return;}
-  setCloudStatus('正在登录…');const {error}=await cloud.client.auth.signInWithPassword({email,password});if(error)setCloudStatus('登录失败：'+error.message);
-}
-async function signupCloud(){
-  if(!cloud.client&&!initCloudClient()){setCloudStatus('请先填写并保存 Supabase 连接配置。');return;}
-  const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;
-  if(!email||!password){setCloudStatus('请填写邮箱和密码。');return;}
-  if(password.length<8){setCloudStatus('密码至少需要 8 位。');return;}
-  setCloudStatus('正在创建账号…');const {data,error}=await cloud.client.auth.signUp({email,password});
-  if(error)setCloudStatus('创建账号失败：'+error.message);
-  else if(!data.session)setCloudStatus('账号已创建。请按 Supabase 邮件确认账号，再回来登录。');
-}
-async function logoutCloud(){if(cloud.client)await cloud.client.auth.signOut();}
-function initCloud(){
-  const cfg=cloudConfig();document.getElementById('cloudUrl').value=cfg.url;document.getElementById('cloudAnonKey').value=cfg.anonKey;
-  if(initCloudClient())setCloudStatus('已配置 Supabase。输入邮箱和密码登录，或创建账号。');
+async function initCloud(){
+  document.getElementById('accessForm').addEventListener('submit',verifyAccess);
+  document.getElementById('retryAccessBtn').addEventListener('click',loadAccessQuestion);
+  const token=storedAccessToken();
+  if(token){cloud.token=token;try{await loadSharedSnapshot(token);return;}catch(e){cloud.token=null;clearStoredAccessToken();setAccessStatus('原访问凭证已失效，请重新回答问题。');}}
+  await loadAccessQuestion();
 }
 
 function effPx(range){
@@ -1751,10 +1714,7 @@ document.getElementById('genAllBtn').onclick=()=>{
 document.getElementById('doGenBtn').onclick=doGenerate;
 document.getElementById('exportBtn').onclick=exportData;
 document.getElementById('cloudBtn').onclick=openCloudSettings;
-document.getElementById('saveCloudConfigBtn').onclick=saveCloudConfig;
-document.getElementById('cloudLoginBtn').onclick=loginCloud;
-document.getElementById('cloudSignupBtn').onclick=signupCloud;
-document.getElementById('cloudLogoutBtn').onclick=logoutCloud;
+document.getElementById('reauthCloudBtn').onclick=reverifyAccess;
 document.getElementById('templateBtn').onclick=downloadTemplate;
 document.getElementById('importBtn').onclick=()=>{document.getElementById('defaultBrand').value=state.view==='all'?'奥迪':state.view;document.getElementById('importMask').classList.add('show');};
 document.getElementById('doImportBtn').onclick=doImport;

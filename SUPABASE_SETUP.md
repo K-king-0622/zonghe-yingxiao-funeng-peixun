@@ -1,24 +1,41 @@
-# 云端储存启用说明
+# 共享工作台储存部署
 
-网站使用 Supabase 免费方案提供账号登录和云端数据库，网页由 GitHub Pages 托管。
+工作台使用 GitHub Pages 免费托管网页，使用 Supabase Edge Function 和 Postgres 保存一份共享数据。进入方式是回答维护者设置的问题；所有答对的人都会获得 8 小时访问凭证，并能共同编辑同一份工作台。网页里不包含正确答案或 Supabase 服务端密钥。
 
-## 项目配置
+## 1. 初始化共享数据库
 
-- 数据库表和 RLS 策略定义在 [`supabase/schema.sql`](supabase/schema.sql)，已在 Supabase 项目中执行。
-- `public.training_data` 已暴露给 Data API；已启用 RLS，并配置为每个登录账号只访问自己的数据。
-- `index.html` 已内置项目 URL 和公开 Publishable key。该键可出现在公开网页中；不要使用 `service_role` 或 secret key。
-- Supabase Authentication 的 Site URL 和 Redirect URL 已设置为本 GitHub Pages 网址。
+在 Supabase 项目 `ljorpprwkgxnwyroebrh` 的 SQL Editor 中执行 [`supabase/schema.sql`](supabase/schema.sql)。这会建立一条空白共享工作台记录和答题频率限制表。原来的 `training_data` 表不会被删除或清空。
 
-## 使用云端同步
+新共享数据初始包含空品牌、空车型和空事项；工作台打开后会使用共享记录覆盖本机旧内容。本机旧内容会先备份到浏览器 `localStorage`。
 
-1. 打开 GitHub Pages 网站，点击“云端同步”。
-2. 输入邮箱和至少 8 位密码创建账号。若 Supabase 要求邮箱确认，先点击确认邮件，再回来登录。
-3. 首次登录时，网站会显示本机数据和云端数据数量。确认后点“上传本机数据并启用同步”，把当前浏览器已有的培训数据迁移到云端。若云端已有数据，页面会要求选择使用云端数据或由本机数据覆盖云端。
-4. 其他设备打开同一网站并登录相同账号即可读取云端数据。每个浏览器首次登录时，本机数据与云端数据仍需按页面提示选择来源。
+## 2. 设置进入问题和答案
 
-## 安全与冲突处理
+在 Supabase Dashboard 打开 **Edge Functions → Secrets**，添加以下服务端密钥：
 
-- 数据表启用了 Row Level Security（RLS），每个账号只能读取和修改 `user_id` 等于自己账号 ID 的一行数据。
-- 本机修改会先写入浏览器，再延迟保存到云端。覆盖本机内容前会在浏览器 `localStorage` 留一份 `training_swimlane_v4_precloud_*` 备份。
-- 若两台设备同时编辑，数据库 revision 检查会拦截旧版本提交，并要求重新选择版本。
-- 免费方案的配额及暂停规则以 Supabase 当前定价页为准。
+- `WORKBENCH_QUESTION`：展示给访问者的问题。
+- `WORKBENCH_ANSWER`：正确答案。比较时会忽略首尾空格和英文字母大小写。
+- `WORKBENCH_TOKEN_SECRET`：至少 32 个字符的随机密钥，用于签发短期访问凭证。
+
+不要把答案或令牌密钥写进 `index.html`、GitHub 仓库或网页配置。答题接口对每个网络地址限制为 15 分钟最多 10 次尝试。
+
+## 3. 创建并部署 Edge Function
+
+在仓库根目录安装/登录 Supabase CLI 后，将项目链接到 `ljorpprwkgxnwyroebrh`：
+
+```sh
+supabase login
+supabase link --project-ref ljorpprwkgxnwyroebrh
+supabase functions deploy workbench
+```
+
+函数配置在 [`supabase/config.toml`](supabase/config.toml)，它关闭 Supabase 默认 JWT 网关校验，因为网页用问题答案换取函数自行签发的短期凭证。函数内仍会验证凭证；只有函数使用 Supabase Secret/Service Role key 访问数据库，浏览器只能调用函数。
+
+## 4. 验证网页
+
+部署函数并配置三个密钥后，打开 GitHub Pages 网页。进入页会从服务端获取问题；答对后读取共享数据。编辑并保存一项，再从另一台设备答题进入，确认两边显示同一份数据。
+
+修改会在本机保存后延迟约 0.65 秒同步。每次云端写入都会检查 revision。若两个人同时保存，旧版本写入会被拒绝，页面会提示刷新前导出本机改动，再载入云端最新版。
+
+## 已有数据
+
+数据库里的旧 `training_data` 表及其记录被保留，供需要时回查。新共享工作台从空白记录开始，不会自动导入任何旧账号数据。
