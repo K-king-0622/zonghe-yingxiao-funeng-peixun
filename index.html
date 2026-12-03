@@ -1123,9 +1123,12 @@ function renderTodo(){
   const prefix=state.view==='all'?'':'<b>'+esc(state.view)+'</b> · ';
   const defs=[{scope:'week',range:'weekRange',count:'weekCount',list:'weekList'},
               {scope:'month',range:'monthRange',count:'monthCount',list:'monthList'}];
-  const itemHTML=ev=>`<div class="todo-item" data-edit="${ev.id}">
-    <span class="td-title" title="${esc(ev.title)}">${esc(ev.title)}</span>
-  </div>`;
+  const itemHTML=ev=>{
+    const m=modelOf(ev),modelName=m?m.name:tr('未指定车型');
+    return `<div class="todo-item" data-edit="${ev.id}">
+      <span class="td-title" title="${esc(ev.title)}">${esc(ev.title)} <span style="color:var(--text-muted);font-size:11px;font-weight:400">· ${esc(modelName)}</span></span>
+    </div>`;
+  };
   defs.forEach(d=>{
     const per=periodRange(d.scope);
     const list=viewEvents().filter(ev=>overlaps(ev,per.start,per.end)).sort((a,b)=>a.start.localeCompare(b.start));
