@@ -441,7 +441,6 @@ body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!importan
   <div data-page-node-id="pW3Y75S1s0uMM8WrGS3XHi" class="modal" style="box-sizing:border-box;margin:0;padding:0;background:#ffffff;border-radius:14px;width:min(660px,100%);box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);max-height:90vh;overflow:auto">
     <div data-page-node-id="z8kj4kKYvEJ58tPASdEDy3" class="modal-hd" style="box-sizing:border-box;margin:0;padding:17px 22px;border-bottom:1px solid #e6eaf0;display:flex;align-items:center;justify-content:space-between"><h3 data-page-node-id="KlzDSJIWEznBIHc1RLW8TA" style="box-sizing:border-box;margin:0;padding:0;font-size:16px;font-weight:700">车型管理（T = 车型 SOP 量产日）</h3><button data-page-node-id="0BXCP24iYY7YcP2DCX288E" class="x" data-close="" style="box-sizing:border-box;margin:0;padding:0;font-family:inherit;font-size:19px;color:#64748b;width:28px;height:28px;border-radius:7px;border:0;background:transparent;cursor:pointer;line-height:1">×</button></div>
     <div data-page-node-id="FUezIc9ZPi1iqnkGLtdkqZ" class="modal-bd" style="box-sizing:border-box;margin:0;padding:18px 22px">
-      <div data-page-node-id="FsaRxdXDAebhsXkvNFwWsh" class="tip" style="box-sizing:border-box;margin:0;padding:10px 12px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e6eaf0;border-radius:8px;line-height:1.7;margin-top:0">每个车型有自己的 <b data-page-node-id="TCBhVP8ff0OdeluBJY5KLs" style="box-sizing:border-box;margin:0;padding:0;color:#1e293b">T（SOP）</b>，显示在泳道第一列并对应一条 T 线。点行尾 <b data-page-node-id="ktFuax1k83njTCgVb1bH7f" style="box-sizing:border-box;margin:0;padding:0;color:#1e293b">×</b> <b data-page-node-id="vGtKrFidFcevXdy0We6CRK" style="box-sizing:border-box;margin:0;padding:0;color:#1e293b">即时删除</b>车型，并<b data-page-node-id="PNK0eABGSOSqlUj9usbmLq" style="box-sizing:border-box;margin:0;padding:0;color:#1e293b">一并删除其名下所有滑块</b>（不可撤销）；<b data-page-node-id="ivvrdpx15Vqyac6Mdz7tFP" style="box-sizing:border-box;margin:0;padding:0;color:#1e293b">改名 / 改 SOP / 新增</b> 需点右下角「保存」才生效。改动 SOP 后滑块真实日期不变，仅相对刻度重新解读。</div>
       <div data-page-node-id="5RSIVdZwWC2caySJ3nBz3b" id="modelMgr" style="box-sizing:border-box;margin:0;padding:0;margin-top:14px"></div>
       <button data-page-node-id="V3aeMcbW4F5GnFj02DuYRX" class="btn" id="addModelRowBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap;margin-top:6px">＋ 新增车型</button>
     </div>
@@ -578,6 +577,14 @@ const BRAND_PALETTE=[
   {color:'#6366F1',soft:'#EEF2FF',text:'#3730A3'},
   {color:'#14B8A6',soft:'#F0FDFA',text:'#115E59'},
   {color:'#E11D48',soft:'#FFF1F2',text:'#9F1239'},
+  {color:'#7C3AED',soft:'#F5F3FF',text:'#5B21B6'},
+  {color:'#2563EB',soft:'#EFF6FF',text:'#1E40AF'},
+  {color:'#C2410C',soft:'#FFF7ED',text:'#9A3412'},
+  {color:'#65A30D',soft:'#F7FEE7',text:'#3F6212'},
+  {color:'#0891B2',soft:'#ECFEFF',text:'#155E75'},
+  {color:'#A21CAF',soft:'#FDF4FF',text:'#86198F'},
+  {color:'#475569',soft:'#F1F5F9',text:'#334155'},
+  {color:'#15803D',soft:'#F0FDF4',text:'#166534'},
 ];
 let BRANDS=DEFAULT_BRANDS.slice();
 let BMAP=Object.fromEntries(BRANDS.map(b=>[b.key,b]));
@@ -1116,17 +1123,9 @@ function renderTodo(){
   const prefix=state.view==='all'?'':'<b>'+esc(state.view)+'</b> · ';
   const defs=[{scope:'week',range:'weekRange',count:'weekCount',list:'weekList'},
               {scope:'month',range:'monthRange',count:'monthCount',list:'monthList'}];
-  const itemHTML=ev=>{
-    const b=BMAP[ev.brand]||BRANDS[0],sm=SMODEL[ev.status]||SMODEL['待准备'],m=modelOf(ev);
-    const days=diffDays(ev.start,ev.end)+1;const dateTxt=ev.start===ev.end?ev.start:(ev.start+' → '+ev.end);
-    return `<div class="todo-item" data-edit="${ev.id}">
-      <span class="td-brand" style="background:${b.soft};color:${b.text}">${esc(ev.brand)}</span>
-      <span class="td-title" title="${esc(ev.title+(m?' · '+m.name:''))}">${esc(ev.title)}${m?' <span style="color:var(--text-light);font-weight:400">· '+esc(m.name)+'</span>':''}</span>
-      <span class="td-date">${dateTxt}${days>1?'（'+days+'天）':''}</span>
-      <span class="td-meta">${esc([ev.location,ev.audience].filter(Boolean).join(' · ')||'—')}</span>
-      <span class="td-status" style="background:${sm.bg};color:${sm.text}">${esc(tr(ev.status))}</span>
-    </div>`;
-  };
+  const itemHTML=ev=>`<div class="todo-item" data-edit="${ev.id}">
+    <span class="td-title" title="${esc(ev.title)}">${esc(ev.title)}</span>
+  </div>`;
   defs.forEach(d=>{
     const per=periodRange(d.scope);
     const list=viewEvents().filter(ev=>overlaps(ev,per.start,per.end)).sort((a,b)=>a.start.localeCompare(b.start));
