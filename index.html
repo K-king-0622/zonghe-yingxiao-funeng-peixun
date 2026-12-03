@@ -85,7 +85,7 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 .search{width:160px}
 .label{font-size:11px;color:var(--text-muted);margin-right:-4px}
 /* 工具栏紧凑化为单行（覆盖元素上的内联尺寸） */
-.toolbar{flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;margin:2px 26px 0!important}
+.toolbar{flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;margin:12px 26px 0!important}
 .toolbar .btn{height:28px!important;padding:0 9px!important;font-size:11.5px!important;border-radius:6px!important}
 .toolbar .field{height:28px!important;padding:0 8px!important;font-size:11.5px!important;border-radius:6px!important}
 .toolbar .label{font-size:10px!important;white-space:nowrap}
@@ -94,7 +94,12 @@ h1{font-size:19px;font-weight:700;letter-spacing:.3px}
 #zoomSel{width:92px!important}
 #statusFilter{width:90px!important}
 #phaseFilter{width:88px!important}
-.stats{display:flex;gap:8px;margin:11px 26px 0;flex-wrap:wrap;align-items:center}
+.stats{display:flex;flex-direction:column;gap:8px;margin:11px 26px 0;align-items:stretch}
+.stats-row{display:flex;align-items:center;gap:9px;width:100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.stats-context .stat{flex:1 0 64px;min-width:64px;padding:7px 6px;text-align:center}
+.stats-context .stat .num{font-size:22px}
+.stats-context .stat .dot{width:7px;height:7px;margin-right:4px}
+.stats-context .stat .lbl{font-size:10.5px;white-space:nowrap}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 13px;min-width:104px;box-shadow:var(--shadow)}
 .stat.stat-link{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .stat.stat-link:hover{border-color:var(--primary);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
@@ -246,7 +251,9 @@ body.theme-dark .now-line-dash{background:repeating-linear-gradient(180deg,#fbbf
 .gdel:hover{background:#fee2e2;color:#dc2626}
 .hover-tip{position:fixed;z-index:200;max-width:360px;background:#1e293b;color:#f1f5f9;border-radius:9px;padding:10px 13px;font-size:11.5px;line-height:1.65;box-shadow:0 12px 32px rgba(15,23,42,.32);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s;white-space:pre-line;transform:translate(-50%,-100%)}
 .hover-tip.show{opacity:1;visibility:visible}
+.hover-tip.below{transform:translate(-50%,0)}
 .hover-tip::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1e293b;border-bottom:0}
+.hover-tip.below::after{top:-6px;bottom:auto;border-top:0;border-bottom-color:#1e293b}
 .seg-empty{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-light);background:transparent}
 .seg-empty span{color:var(--text-light);font-size:11px}
 .footnote{margin:0 26px 28px;font-size:11px;color:var(--text-light);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -350,30 +357,9 @@ body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!importan
   
 </div>
 
-<div data-page-node-id="xt69bK8Zvt3a8JFtpAE1DD" class="toolbar" style="box-sizing:border-box;margin:0;padding:0;display:flex;align-items:center;gap:9px;margin-top:2px;flex-wrap:wrap">
-    <button data-page-node-id="3FLv63d8DTituirRQBg0Al" class="btn gen" id="genBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#0d9488;font-weight:700;transition:.15s;white-space:nowrap;border-color:#0d9488;box-shadow:0 2px 8px rgba(13,148,136,.22)">按品牌车型 SOP 生成</button>
-    <button data-page-node-id="stFCRcTT27pElqyILD9A7N" class="btn primary" id="addBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#2563eb;font-weight:700;transition:.15s;white-space:nowrap;border-color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.22)">手动添加滑块</button>
-    <div data-page-node-id="bGUzbMfPWcRBZh0Zvq9SQw" class="sep" style="box-sizing:border-box;margin:0 2px;padding:0;width:1px;height:22px;background:#e6eaf0"></div>
-    <button data-page-node-id="ee9LFGHMTvGLvEmNNq6YPy" class="btn" id="modelBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">车型管理</button>
-    <button data-page-node-id="w6fpewNrBYlFjVzYvtNvDP" class="btn" id="brandBtn" title="新增或删除车企品牌" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">＋ 新增品牌</button>
-    <button data-page-node-id="o3BIFuw4dF9LU6OdGmME9s" class="btn" id="workColsBtn" title="隐藏或显示左侧的工作事项两列">显示L2、L3</button>
-    <span data-page-node-id="MWqAR1BdwB64geHbsOHsAu" class="label" style="box-sizing:border-box;margin:0;padding:0;font-size:11px;color:#64748b;margin-right:-4px">时间密度</span>
-    <select data-page-node-id="Zp3GGkKFc86GT3mOfcS7Ht" class="field" id="zoomSel" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:108px">
-      <option data-page-node-id="QTcGWCM4X8b34eGY5ZD6EU" value="auto" selected="" style="box-sizing:border-box;margin:0;padding:0">适配窗口</option>
-      <option data-page-node-id="CHDAKTQbiyIUPQoE5iN5IP" value="3" style="box-sizing:border-box;margin:0;padding:0">紧凑</option><option data-page-node-id="BuOndQOcpYvh1fpCnr9dXW" value="5" style="box-sizing:border-box;margin:0;padding:0">适中</option><option data-page-node-id="NCOrfEs3rYEHExZD9UYWzO" value="8" style="box-sizing:border-box;margin:0;padding:0">宽松</option>
-    </select>
-    <div data-page-node-id="FPCYmFjhfYFZRhEicAoVVW" class="sep" style="box-sizing:border-box;margin:0 2px;padding:0;width:1px;height:22px;background:#e6eaf0"></div>
-    <input data-page-node-id="tA9zX3NuLtvfoewD394kTn" class="field search" id="searchInput" placeholder="搜索工作事项…" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:160px">
-    <select data-page-node-id="3FnVdWqmvr222BsEbtiPD6" class="field" id="statusFilter" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:112px"><option data-page-node-id="2ZHEBFT5umkEin0ofM18jN" value="" style="box-sizing:border-box;margin:0;padding:0">全部状态</option><option data-page-node-id="kFGh3JcNSMxoMaOuGQqcmm" style="box-sizing:border-box;margin:0;padding:0">待准备</option><option data-page-node-id="MOV0xeU6znr4naXgGmDpUL" style="box-sizing:border-box;margin:0;padding:0">进行中</option><option data-page-node-id="nkeDIzQRSR9PeAiuA48vop" style="box-sizing:border-box;margin:0;padding:0">已完成</option></select>
-    <select data-page-node-id="qRnOfmk3CiHgIGeN177eA1" class="field" id="phaseFilter" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:106px"><option data-page-node-id="2cDJSeB8rsaiYmHdJkJDO4" value="" style="box-sizing:border-box;margin:0;padding:0">全部阶段</option><option data-page-node-id="JN5S2rlFWUZmTDAQO2Dfhu" style="box-sizing:border-box;margin:0;padding:0">认知</option><option data-page-node-id="7Bw0JVYnHIyGVBSjjiytsX" style="box-sizing:border-box;margin:0;padding:0">技能</option><option data-page-node-id="tKoxUszBD5RAenFc28FmFx" style="box-sizing:border-box;margin:0;padding:0">实战</option><option data-page-node-id="i0W12CPIqQJPYzzLep7DTy" style="box-sizing:border-box;margin:0;padding:0">工具</option></select>
-    <button data-page-node-id="JkxhjT9kIpjeUIpIVgWJr1" class="btn" id="importBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导入表格</button>
-    <button data-page-node-id="GYbzHynGGj6xmFDt57UtmH" class="btn" id="templateBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">模板</button>
-    <button class="btn" id="cloudBtn" title="查看共享工作台储存状态">☁ 共享储存</button>
-    <button data-page-node-id="cIZxkRRYBr4l55mLhtJvpS" class="btn" id="exportBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导出</button>
-    <button data-page-node-id="SD8CD7pqCElGYeu9PgUzDC" class="btn" id="settingsBtn2" title="设置" data-i18n-title="设置">⚙ <span data-page-node-id="JKAkWxxLURxCoKE85S24as" data-i18n="设置">设置</span></button>
-  </div>
 
-<div data-page-node-id="W0u08bnOisGocJObIDNHVF" class="stats" id="statsBar" style="box-sizing:border-box;margin:13px 26px 0;padding:0;display:flex;gap:9px;flex-wrap:wrap;align-items:center"></div>
+
+<div data-page-node-id="W0u08bnOisGocJObIDNHVF" class="stats" id="statsBar" style="box-sizing:border-box;margin:13px 26px 0;padding:0;display:flex;flex-direction:column;gap:8px;flex-wrap:nowrap;align-items:stretch"></div>
 
 <div data-page-node-id="Z43uhfHWKFejDJgZWUgHAY" class="mboard-wrap" id="mboardWrap">
   <div data-page-node-id="WjkZvKa0KaAv7nldCGZF0x" class="mboard-hd">
@@ -397,6 +383,29 @@ body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!importan
     </section>
   </div>
 </div>
+
+<div data-page-node-id="xt69bK8Zvt3a8JFtpAE1DD" class="toolbar" style="box-sizing:border-box;margin:0;padding:0;display:flex;align-items:center;gap:9px;margin-top:2px;flex-wrap:wrap">
+    <button data-page-node-id="3FLv63d8DTituirRQBg0Al" class="btn gen" id="genBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#0d9488;font-weight:700;transition:.15s;white-space:nowrap;border-color:#0d9488;box-shadow:0 2px 8px rgba(13,148,136,.22)">按品牌车型 SOP 生成</button>
+    <button data-page-node-id="stFCRcTT27pElqyILD9A7N" class="btn primary" id="addBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#2563eb;font-weight:700;transition:.15s;white-space:nowrap;border-color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.22)">手动添加滑块</button>
+    <div data-page-node-id="bGUzbMfPWcRBZh0Zvq9SQw" class="sep" style="box-sizing:border-box;margin:0 2px;padding:0;width:1px;height:22px;background:#e6eaf0"></div>
+    <button data-page-node-id="ee9LFGHMTvGLvEmNNq6YPy" class="btn" id="modelBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">车型管理</button>
+    <button data-page-node-id="w6fpewNrBYlFjVzYvtNvDP" class="btn" id="brandBtn" title="新增或删除车企品牌" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">＋ 新增品牌</button>
+    <button data-page-node-id="o3BIFuw4dF9LU6OdGmME9s" class="btn" id="workColsBtn" title="隐藏或显示左侧的工作事项两列">显示L2、L3</button>
+    <span data-page-node-id="MWqAR1BdwB64geHbsOHsAu" class="label" style="box-sizing:border-box;margin:0;padding:0;font-size:11px;color:#64748b;margin-right:-4px">时间密度</span>
+    <select data-page-node-id="Zp3GGkKFc86GT3mOfcS7Ht" class="field" id="zoomSel" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:108px">
+      <option data-page-node-id="QTcGWCM4X8b34eGY5ZD6EU" value="auto" selected="" style="box-sizing:border-box;margin:0;padding:0">适配窗口</option>
+      <option data-page-node-id="CHDAKTQbiyIUPQoE5iN5IP" value="3" style="box-sizing:border-box;margin:0;padding:0">紧凑</option><option data-page-node-id="BuOndQOcpYvh1fpCnr9dXW" value="5" style="box-sizing:border-box;margin:0;padding:0">适中</option><option data-page-node-id="NCOrfEs3rYEHExZD9UYWzO" value="8" style="box-sizing:border-box;margin:0;padding:0">宽松</option>
+    </select>
+    <div data-page-node-id="FPCYmFjhfYFZRhEicAoVVW" class="sep" style="box-sizing:border-box;margin:0 2px;padding:0;width:1px;height:22px;background:#e6eaf0"></div>
+    <input data-page-node-id="tA9zX3NuLtvfoewD394kTn" class="field search" id="searchInput" placeholder="搜索工作事项…" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:160px">
+    <select data-page-node-id="3FnVdWqmvr222BsEbtiPD6" class="field" id="statusFilter" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:112px"><option data-page-node-id="2ZHEBFT5umkEin0ofM18jN" value="" style="box-sizing:border-box;margin:0;padding:0">全部状态</option><option data-page-node-id="kFGh3JcNSMxoMaOuGQqcmm" style="box-sizing:border-box;margin:0;padding:0">待准备</option><option data-page-node-id="MOV0xeU6znr4naXgGmDpUL" style="box-sizing:border-box;margin:0;padding:0">进行中</option><option data-page-node-id="nkeDIzQRSR9PeAiuA48vop" style="box-sizing:border-box;margin:0;padding:0">已完成</option></select>
+    <select data-page-node-id="qRnOfmk3CiHgIGeN177eA1" class="field" id="phaseFilter" style="box-sizing:border-box;margin:0px;padding:0px 10px;font-family:inherit;font-size:13px;color:inherit;height:34px;border:1px solid rgb(211,218,228);border-radius:8px;background:rgb(255,255,255);width:106px"><option data-page-node-id="2cDJSeB8rsaiYmHdJkJDO4" value="" style="box-sizing:border-box;margin:0;padding:0">全部阶段</option><option data-page-node-id="JN5S2rlFWUZmTDAQO2Dfhu" style="box-sizing:border-box;margin:0;padding:0">认知</option><option data-page-node-id="7Bw0JVYnHIyGVBSjjiytsX" style="box-sizing:border-box;margin:0;padding:0">技能</option><option data-page-node-id="tKoxUszBD5RAenFc28FmFx" style="box-sizing:border-box;margin:0;padding:0">实战</option><option data-page-node-id="i0W12CPIqQJPYzzLep7DTy" style="box-sizing:border-box;margin:0;padding:0">工具</option></select>
+    <button data-page-node-id="JkxhjT9kIpjeUIpIVgWJr1" class="btn" id="importBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导入表格</button>
+    <button data-page-node-id="GYbzHynGGj6xmFDt57UtmH" class="btn" id="templateBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">模板</button>
+    <button class="btn" id="cloudBtn" title="查看共享工作台储存状态">☁ 共享储存</button>
+    <button data-page-node-id="cIZxkRRYBr4l55mLhtJvpS" class="btn" id="exportBtn" style="box-sizing:border-box;margin:0;padding:0 13px;font-family:inherit;font-size:13px;color:inherit;display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #d3dae4;background:#ffffff;font-weight:500;transition:.15s;white-space:nowrap">导出</button>
+    <button data-page-node-id="SD8CD7pqCElGYeu9PgUzDC" class="btn" id="settingsBtn2" title="设置" data-i18n-title="设置">⚙ <span data-page-node-id="JKAkWxxLURxCoKE85S24as" data-i18n="设置">设置</span></button>
+  </div>
 
 <div data-page-node-id="LAwg8jeN2ElhoFARo9VwAK" class="board-wrap" style="box-sizing:border-box;margin:13px 26px 34px;padding:0;background:#ffffff;border:1px solid #e6eaf0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);overflow:hidden">
   <div data-page-node-id="uICRtJaqJ4beWJ8jpbnsvF" class="board-scroll" style="box-sizing:border-box;margin:0;padding:0;overflow-x:auto;overflow-y:hidden"><div data-page-node-id="4H4nKqSUKdXGqLNin2C4fM" class="board" id="board" style="box-sizing:border-box;margin:0;padding:0;position:relative"></div></div>
@@ -1098,10 +1107,17 @@ function monthOverlap(e,ym){const [y,m]=ym.split('-').map(Number);const s=new Da
 function renderStats(){
   const all=viewEvents(),ms=viewModels();
   const wk=periodRange('week');
-  const items=state.view==='all'
-    ? [{lbl:tr('车型'),num:state.models.length,color:'#0d9488'},...BRANDS.map(b=>({lbl:b.key,num:all.filter(e=>e.brand===b.key).length,dot:b.color,view:b.key})),{lbl:tr('工作事项'),num:all.length,color:'#1e293b'},{lbl:tr('进行中'),num:all.filter(e=>e.status==='进行中').length,dot:'#3B82F6'},{lbl:tr('已完成'),num:all.filter(e=>e.status==='已完成').length,dot:'#22C55E'}]
-    : [{lbl:tr('车型'),num:ms.length,color:'#0d9488'},{lbl:tr('工作事项'),num:all.length,color:'#1e293b'},{lbl:tr('进行中'),num:all.filter(e=>e.status==='进行中').length,dot:'#3B82F6'},{lbl:tr('已完成'),num:all.filter(e=>e.status==='已完成').length,dot:'#22C55E'},{lbl:tr('本周待办'),num:all.filter(e=>overlaps(e,wk.start,wk.end)).length,dot:'#f59e0b'}];
-  document.getElementById('statsBar').innerHTML=items.map(i=>`<div class="stat${i.view?' stat-link':''}"${i.view?` data-view="${esc(i.view)}" title="${tr('进入')} ${esc(i.lbl)} ${tr('详细页')}"`:''}><div class="num">${i.dot?`<span class="dot" style="background:${i.dot}"></span>`:''}${i.num}</div><div class="lbl">${i.lbl}</div></div>`).join('');
+  const contextItems=state.view==='all'
+    ? [{lbl:tr('车型'),num:state.models.length,color:'#0d9488'},...BRANDS.map(b=>({lbl:b.key,num:all.filter(e=>e.brand===b.key).length,dot:b.color,view:b.key}))]
+    : [{lbl:tr('车型'),num:ms.length,color:'#0d9488'},{lbl:tr('本周待办'),num:all.filter(e=>overlaps(e,wk.start,wk.end)).length,dot:'#f59e0b'}];
+  const workItems=[
+    {lbl:tr('工作事项'),num:all.length,color:'#1e293b'},
+    {lbl:tr('进行中'),num:all.filter(e=>e.status==='进行中').length,dot:SMODEL['进行中'].dot},
+    {lbl:tr('待准备'),num:all.filter(e=>e.status==='待准备').length,dot:SMODEL['待准备'].dot},
+    {lbl:tr('已完成'),num:all.filter(e=>e.status==='已完成').length,dot:SMODEL['已完成'].dot}
+  ];
+  const renderCard=i=>`<div class="stat${i.view?' stat-link':''}"${i.view?` data-view="${esc(i.view)}" title="${tr('进入')} ${esc(i.lbl)} ${tr('详细页')}"`:''}><div class="num">${i.dot?`<span class="dot" style="background:${i.dot}"></span>`:''}${i.num}</div><div class="lbl">${i.lbl}</div></div>`;
+  document.getElementById('statsBar').innerHTML=`<div class="stats-row stats-work">${workItems.map(renderCard).join('')}</div><div class="stats-row stats-context">${contextItems.map(renderCard).join('')}</div>`;
   document.getElementById('legend').innerHTML=Object.keys(PHASES).map(p=>`<span><i style="background:${PHASES[p]}"></i>${tr(p)}</span>`).join('')+
     `<span style="margin:0 4px;color:var(--text-light)">｜</span>`+STATUSES.map(s=>`<span><i style="background:${SMODEL[s].dot};border-radius:50%"></i>${tr(s)}</span>`).join('')+
     `<span style="margin:0 4px;color:var(--text-light)">｜</span><span><i style="background:#dc2626;width:3px;height:11px"></i>${tr('T = 车型量产日')}</span>`;
@@ -1171,17 +1187,26 @@ function initSidebar(){
   });
   // 月度看板：年份切换、点击格子筛选、清除筛选
   document.getElementById('mboardYear').addEventListener('change',e=>{mboardYear=+e.target.value;state.monthFilter=null;renderMonthBoard();});
-  document.getElementById('mboard').addEventListener('click',e=>{
+  const monthBoard=document.getElementById('mboard');
+  monthBoard.addEventListener('click',e=>{
     const cell=e.target.closest('.mb-cell[data-brand]');if(!cell||!cell.dataset.ym)return;
     if(+cell.dataset.n<=0)return;
     state.monthFilter=cell.dataset.ym;
     setView(cell.dataset.brand);
   });
+  monthBoard.addEventListener('mouseover',e=>{
+    const cell=e.target.closest('.mb-cell.has[data-brand]');
+    if(cell&&!cell.contains(e.relatedTarget))showHoverTip(cell,e.clientX,e.clientY);
+  });
+  monthBoard.addEventListener('mouseout',e=>{
+    const cell=e.target.closest('.mb-cell.has[data-brand]');
+    if(cell&&!cell.contains(e.relatedTarget))hideHoverTip();
+  });
   document.getElementById('mboardClear').addEventListener('click',()=>{state.monthFilter=null;renderMonthBoard();render();});
 }
 function barHTML(e,b,range,px,top,left,width){
   const sm=SMODEL[e.status]||SMODEL['待准备'],pc=PHASES[e.phase]||PHASES['技能'],m=modelOf(e);
-  const ttl=e.title+'\n车企：'+b.key+(m?'·'+m.name+'（T='+m.sop+'）':'（未指定车型）')+'\n真实日期：'+dateSpan(e)+'\n相对刻度：'+relSpan(e)+'\n阶段/类别：'+(e.phase||'—')+' / '+(e.category||'—')+'\n地点/形式：'+(e.location||'—')+'\n对象/人数：'+(e.audience||'—')+'\n状态：'+e.status+'\n备注：'+(e.note||'—')+'\n\n拖条体=左右平移日期 / 上下换工作事项行·车型·品牌；拖两端=拉伸日期；单击=编辑';
+  const ttl=e.title+'\n车企：'+b.key+(m?'·'+m.name+'':'（未指定车型）')+'\n真实日期：'+dateSpan(e)+'\n阶段/类别：'+(e.phase||'—')+' / '+(e.category||'—')+'\n地点/形式：'+(e.location||'—')+'\n对象/人数：'+(e.audience||'—')+'\n状态：'+e.status+'\n备注：'+(e.note||'—')+'';
   return `<div class="gbar" data-id="${e.id}" style="left:${left}px;top:${top}px;width:${width}px;--brand-color:${b.color}" data-tip="${esc(ttl)}">
     <div class="grip" data-act="resize-l" title="拖动拉伸开始日期"></div>
     <div class="gmain" data-act="move">
@@ -1260,8 +1285,13 @@ function renderMonthBoard(){
       let style='';
       if(n>0){const t=max?n/max:0;const alpha=0.32+0.68*t;style=`background:${b.color};opacity:${alpha.toFixed(2)}`;}
       const cls=`mb-cell${n>0?' has':' empty'}${sel?' sel':''}${isCur?' cur':''}`;
-      const tip=b.key+' · '+mboardYear+'-'+pad(m+1)+'：'+n+tr(' 项');
-      html+=`<div class="${cls}" style="${style}" data-brand="${esc(b.key)}" data-ym="${ym}" data-n="${n}" title="${esc(tip)}">${n>0?n:'·'}</div>`;
+      const monthEvents=state.events.filter(e=>e.brand===b.key&&monthOverlap(e,ym));
+      const preview=monthEvents.map((e,i)=>{
+        const model=modelOf(e);
+        return (i+1)+'. '+e.title+' · '+(model?model.name:tr('未指定车型'));
+      }).join('\n');
+      const tip=b.key+' · '+ym+'：'+n+tr(' 项')+(preview?'\n'+preview:'');
+      html+=`<div class="${cls}" style="${style}" data-brand="${esc(b.key)}" data-ym="${ym}" data-n="${n}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${n>0?n:'·'}</div>`;
     }
     html+='</div>';
   });
@@ -1402,11 +1432,15 @@ function showHoverTip(g,atX,atY){
   const r=g.getBoundingClientRect();
   hoverTip.textContent=g.dataset.tip||'';
   hoverTip.classList.add('show');
-  const w=hoverTip.offsetWidth;
+  const w=hoverTip.offsetWidth,h=hoverTip.offsetHeight;
   let x=atX!=null?atX:r.left+r.width/2;
   x=Math.max(w/2+8,Math.min(window.innerWidth-w/2-8,x));
+  const anchorY=atY!=null?atY:r.top;
+  const placeBelow=anchorY-h-17<8;
+  hoverTip.classList.toggle('below',placeBelow);
+  const top=placeBelow?Math.min(window.innerHeight-h-8,(atY!=null?atY:r.bottom)+9):anchorY-9;
   hoverTip.style.left=x+'px';
-  hoverTip.style.top=((atY!=null?atY:r.top)-9)+'px';
+  hoverTip.style.top=Math.max(8,top)+'px';
 }
 function hideHoverTip(){const t=document.getElementById('hoverTip');if(t)t.classList.remove('show');}
 function bindDnD(range,px){
