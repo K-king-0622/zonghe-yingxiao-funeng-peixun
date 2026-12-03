@@ -947,7 +947,7 @@ function save(){
 /* ====== Supabase 云端存储 ====== */
 const CLOUD_CONFIG_KEY='training_swimlane_supabase_config_v1';
 const CLOUD_BACKUP_PREFIX='training_swimlane_v4_precloud_';
-const DEFAULT_SUPABASE_CONFIG={url:'',anonKey:''}; // 配好项目后可将公开 URL 与 publishable/anon key 写在此处，供所有设备自动连接
+const DEFAULT_SUPABASE_CONFIG={url:'https://ljorpprwkgxnwyroebrh.supabase.co',anonKey:'sb_publishable_FxIk0VWRpQZDsjdYCTP_5g_xFp2KNXe'}; // Supabase 公开客户端配置；表访问由登录态和 RLS 策略保护
 const cloud={client:null,user:null,revision:null,ready:false,pendingRow:null,saveTimer:null,writeQueue:Promise.resolve(),resolving:null,loadError:null};
 function cloudConfig(){
   try{const saved=JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY)||'{}');return {url:saved.url||DEFAULT_SUPABASE_CONFIG.url,anonKey:saved.anonKey||DEFAULT_SUPABASE_CONFIG.anonKey};}catch(e){return {...DEFAULT_SUPABASE_CONFIG};}
