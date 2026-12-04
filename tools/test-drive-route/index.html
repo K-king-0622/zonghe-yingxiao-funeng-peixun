@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>试驾路线智能设计器 · 华为智驾体验线</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --panel:#ffffff;
+    --line:#e6e8ec;
+    --line-soft:#eff1f4;
+    --text:#15181d;
+    --sub:#69707d;
+    --muted:#9aa1ad;
+    --accent:#cf0a2c;
+    --accent-soft:#fdecef;
+    --blue:#1f6feb;
+    --ok:#0a8f4f;
+    --warn:#d97706;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    font-size:13px;
+  }
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit;font-size:13px}
+
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* ---------- 侧栏 ---------- */
+  .side{
+    width:396px;flex:0 0 396px;background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .brand{
+    padding:16px 18px 14px;border-bottom:1px solid var(--line-soft);
+    display:flex;align-items:center;gap:10px;
+  }
+  .logo{
+    width:32px;height:32px;border-radius:9px;flex:0 0 32px;
+    background:linear-gradient(135deg,#cf0a2c,#8c0018);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;
+    letter-spacing:.5px;
+  }
+  .brand h1{font-size:14px;margin:0;font-weight:600;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+  .side-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+  .side-scroll::-webkit-scrollbar{width:8px}
+  .side-scroll::-webkit-scrollbar-thumb{background:#dfe2e8;border-radius:4px}
+
+  .block{padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+  .block h2{
+    font-size:11px;font-weight:600;letter-spacing:.09em;color:var(--muted);
+    margin:0 0 10px;text-transform:uppercase;
+    display:flex;align-items:center;gap:6px;
+  }
+  .block h2 .num{
+    width:15px;height:15px;border-radius:50%;background:#eef0f4;color:var(--sub);
+    display:inline-flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:0;
+  }
+
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
+  .input-row{display:flex;gap:6px}
+  input[type=text],input[type=password],select{
+    width:100%;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;
+    background:#fbfbfc;color:var(--text);outline:none;transition:.15s;
+  }
+  input[type=text]:focus,input[type=password]:focus{border-color:#c9ccd4;background:#fff;box-shadow:0 0 0 3px rgba(31,111,235,.07)}
+  .btn{
+    height:34px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:9px;
+    color:var(--text);font-size:12px;white-space:nowrap;transition:.15s;
+  }
+  .btn:hover{background:#f7f8fa;border-color:#d5d8de}
+  .btn.primary{
+    width:100%;height:40px;background:var(--accent);border-color:var(--accent);color:#fff;
+    font-size:13px;font-weight:600;letter-spacing:.3px;border-radius:10px;
+    box-shadow:0 1px 2px rgba(207,10,44,.25);
+  }
+  .btn.primary:hover{background:#b80926}
+  .btn.primary:disabled{background:#e3e5ea;color:#a5abb6;border-color:#e3e5ea;box-shadow:none;cursor:not-allowed}
+  .btn.ghost{background:#fbfbfc}
+
+  .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.55}
+  .hint.warn{color:var(--warn)}
+  .hint.err{color:var(--accent)}
+
+  /* 环境提示横幅 */
+  .banner{
+    display:none;margin:10px 18px 0;padding:9px 11px;border-radius:9px;
+    background:#fff8ec;border:1px solid #f6e0bb;color:#8a5a06;font-size:11.5px;line-height:1.65;
+  }
+  .banner.show{display:block}
+  .banner b{color:#7a4c02}
+
+  /* 状态提示条 */
+  .status{display:none;margin-top:9px;border-radius:9px;padding:9px 10px;font-size:11.5px;line-height:1.65;align-items:flex-start;gap:7px;border:1px solid transparent}
+  .status.show{display:flex}
+  .status .si{
+    flex:0 0 14px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:9px;color:#fff;margin-top:2px;font-weight:700;
+  }
+  .status.loading{background:#f4f6fa;border-color:#e6e9f0;color:var(--sub)}
+  .status.loading .si{background:#8b93a1}
+  .status.ok{background:#eefaf3;border-color:#cdeedb;color:#08713f}
+  .status.ok .si{background:var(--ok)}
+  .status.err{background:#fdecef;border-color:#f7c9d2;color:#a10c26}
+  .status.err .si{background:var(--accent)}
+  .status.warn{background:#fff8ec;border-color:#f6e0bb;color:#8a5a06}
+  .status.warn .si{background:var(--warn)}
+  .status ul{margin:5px 0 0;padding-left:15px}
+  .status li{margin:2.5px 0}
+  .status .link{text-decoration:underline;cursor:pointer;font-weight:600}
+  .gate-card .link{color:var(--accent);text-decoration:underline;cursor:pointer}
+  .gate-card .status{margin:0 0 14px}
+
+  .origin-chip{
+    display:none;align-items:center;gap:7px;margin-top:8px;padding:8px 10px;
+    background:#f7f8fa;border:1px solid var(--line-soft);border-radius:9px;font-size:12px;
+  }
+  .origin-chip.show{display:flex}
+  .origin-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 7px}
+  .origin-chip .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .origin-chip .coord{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .origin-chip .reset{font-size:10.5px;color:var(--blue);cursor:pointer;flex:0 0 auto}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .slider-row{display:flex;align-items:center;gap:9px}
+  input[type=range]{flex:1;accent-color:var(--accent);height:20px}
+  .val{font-size:12px;font-variant-numeric:tabular-nums;color:var(--text);min-width:52px;text-align:right}
+
+  /* 分段选择器 */
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fbfbfc}
+  .seg button{
+    flex:1;height:31px;border:none;background:transparent;font-size:11.5px;color:var(--sub);
+    border-right:1px solid var(--line);transition:.15s;
+  }
+  .seg button:last-child{border-right:none}
+  .seg button:hover{background:#f4f6f9}
+  .seg button.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+
+  .checks{display:flex;flex-wrap:wrap;gap:6px}
+  .chk{
+    display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;
+    border:1px solid var(--line);background:#fbfbfc;font-size:11.5px;color:var(--sub);
+    user-select:none;transition:.15s;
+  }
+  .chk input{display:none}
+  .chk .box{
+    width:12px;height:12px;border-radius:4px;border:1.5px solid #cdd1d9;background:#fff;position:relative;flex:0 0 12px;
+  }
+  .chk.on{border-color:#f4c6cf;background:var(--accent-soft);color:#9c0c26}
+  .chk.on .box{background:var(--accent);border-color:var(--accent)}
+  .chk.on .box::after{
+    content:"";position:absolute;left:3px;top:0.5px;width:4px;height:7px;
+    border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+  }
+
+  .progress{display:none;margin-top:10px}
+  .progress.show{display:block}
+  .bar{height:4px;border-radius:2px;background:#eef0f4;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+  .progress .ptxt{font-size:11px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between}
+
+  /* ---------- 候选列表 ---------- */
+  .cand{
+    border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:8px;
+    cursor:pointer;transition:.15s;background:#fff;position:relative;
+  }
+  .cand:hover{border-color:#d6dae1;box-shadow:0 2px 8px rgba(17,24,39,.05)}
+  .cand.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(207,10,44,.08)}
+  .cand .top{display:flex;align-items:baseline;gap:8px}
+  .cand .rank{
+    font-size:10px;font-weight:600;color:#fff;background:#b9bfc9;border-radius:5px;
+    padding:1px 5px;font-variant-numeric:tabular-nums;
+  }
+  .cand.active .rank{background:var(--accent)}
+  .cand .name{flex:1;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cand .score{font-size:15px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .cand .score small{font-size:9px;font-weight:500;color:var(--muted);margin-left:1px}
+  .cand .meta{
+    display:flex;gap:10px;margin-top:5px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;
+  }
+  .cand .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .tag{
+    font-size:10px;padding:1.5px 5px;border-radius:5px;background:#f1f3f6;color:var(--sub);
+    display:inline-flex;align-items:center;gap:3px;
+  }
+  .tag.ok{background:#e9f7ef;color:#08713f}
+  .tag.no{background:#f4f5f7;color:#b0b6c0}
+  .tag.key{background:var(--accent-soft);color:#9c0c26}
+  .tag.shape{background:#f1edfd;color:#5b21b6}
+  .tag.warn{background:#fff4e5;color:#9a5b00;font-weight:700}
+  .tag.bad{background:#fde8ea;color:#a10c26;font-weight:700}
+
+  /* ---------- 地图 ---------- */
+  .stage{flex:1;position:relative;min-width:0}
+  #map{position:absolute;inset:0;background:#e8ebef}
+
+  .legend{
+    position:absolute;left:14px;top:14px;z-index:5;
+    background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:10px;padding:8px 11px;
+    font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:5px;
+    box-shadow:0 2px 10px rgba(17,24,39,.06);
+  }
+  .legend b{color:var(--text);font-weight:600;font-size:11px;margin-bottom:1px}
+  .legend .li{display:flex;align-items:center;gap:6px}
+  .legend .sw{width:14px;height:3px;border-radius:2px;flex:0 0 14px}
+  .legend .sw.dash{
+    height:2px;border-radius:0;
+    background:repeating-linear-gradient(90deg,#7c3aed 0 4px,transparent 4px 7px) !important;
+  }
+  .legend .pin{width:8px;height:8px;border-radius:50%;background:var(--accent);border:1.5px solid #fff;box-shadow:0 0 0 1px var(--accent)}
+  .legend .wp{width:13px;height:13px;border-radius:50%;background:#fff;border:1.6px solid #cf0a2c;color:#cf0a2c;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 13px}
+
+  .detail{
+    position:absolute;right:14px;top:14px;bottom:14px;width:384px;z-index:6;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 8px 30px rgba(17,24,39,.12);
+    display:none;flex-direction:column;overflow:hidden;
+  }
+  .detail.show{display:flex}
+  .dt-head{padding:14px 15px 11px;border-bottom:1px solid var(--line-soft)}
+  .dt-head .row1{display:flex;align-items:center;gap:8px}
+  .dt-head h3{margin:0;font-size:14px;flex:1;font-weight:600}
+  .dt-head .x{
+    width:24px;height:24px;border:none;background:#f4f5f7;border-radius:7px;color:var(--sub);
+    font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .dt-head .x:hover{background:#eaecf0}
+  .bigscore{display:flex;align-items:flex-end;gap:5px;margin-top:9px}
+  .bigscore .n{font-size:30px;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+  .bigscore .u{font-size:11px;color:var(--muted);margin-bottom:3px}
+  .bigscore .stats{margin-left:auto;text-align:right;font-size:11px;color:var(--sub);line-height:1.6;font-variant-numeric:tabular-nums}
+  .dt-body{flex:1;overflow-y:auto;padding:12px 15px}
+  .dt-body::-webkit-scrollbar{width:8px}
+  .dt-body::-webkit-scrollbar-thumb{background:#dfe2e8;border-radius:4px}
+  .sec{margin-bottom:15px}
+  .sec h4{
+    font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;
+    margin:0 0 8px;font-weight:600;
+  }
+  .sbar{margin-bottom:8px;font-size:11.5px}
+  .sbar .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+  .sbar .lb{color:var(--sub);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbar .vl{color:var(--text);font-variant-numeric:tabular-nums;text-align:right;flex:0 0 auto;max-width:66%}
+  .sbar .tr{display:block;height:5px;background:#f0f2f5;border-radius:3px;overflow:hidden}
+  .sbar .tr>i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+  .sbar.full .tr>i{background:var(--ok)}
+  .sbar.zero .tr>i{background:#d8dce2}
+
+  .clist{display:flex;flex-direction:column;gap:5px}
+  .cline{
+    display:flex;align-items:center;gap:7px;font-size:11.5px;padding:5px 8px;
+    border-radius:7px;background:#fafbfc;
+  }
+  .cline .ic{
+    width:14px;height:14px;border-radius:50%;flex:0 0 14px;display:flex;align-items:center;justify-content:center;
+    font-size:9px;color:#fff;
+  }
+  .cline.yes .ic{background:var(--ok)}
+  .cline.no .ic{background:#cfd4dc}
+  .cline .nm{flex:1;color:var(--text)}
+  .cline .vv{color:var(--sub);font-variant-numeric:tabular-nums}
+  .cline.no .nm,.cline.no .vv{color:var(--muted)}
+
+  .roadlist{display:flex;flex-wrap:wrap;gap:5px}
+  .rtag{
+    display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:6px;
+    background:#eef4ff;color:#1d4ed8;border:1px solid #dbe6ff;
+  }
+  .rtag b{font-weight:600;font-variant-numeric:tabular-nums;color:#1e3a8a}
+
+  .steps{position:relative;padding-left:15px}
+  .steps::before{
+    content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1.5px;background:#eaecf0;
+  }
+  .step{position:relative;padding:0 0 10px 2px;font-size:11.5px;line-height:1.5}
+  .step::before{
+    content:"";position:absolute;left:-14px;top:5px;width:7px;height:7px;border-radius:50%;
+    background:#fff;border:1.5px solid #cfd4dc;
+  }
+  .step.mark::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px rgba(207,10,44,.12)}
+  .step .t{color:var(--text)}
+  .step .m{font-size:10px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+  .step .badge{
+    display:inline-block;font-size:9.5px;padding:0 4px;border-radius:4px;background:var(--accent-soft);
+    color:#9c0c26;margin-left:5px;vertical-align:1px;
+  }
+
+  .dt-foot{
+    padding:10px 15px;border-top:1px solid var(--line-soft);display:flex;gap:7px;flex-wrap:wrap;
+  }
+  .dt-foot .btn{flex:1;height:32px;font-size:11.5px;min-width:0;padding:0 6px}
+  .dt-foot .btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+  .dt-foot .btn.accent:hover{background:#b80926}
+
+  /* 分段导航弹层：高德网页只接受「起点 + 1 途经点 + 终点」，闭环必须拆段 */
+  .navmodal{
+    position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;
+    background:rgba(17,24,39,.30);padding:20px;
+  }
+  .navmodal.show{display:flex}
+  .navcard{
+    width:520px;max-height:84%;display:flex;flex-direction:column;background:#fff;
+    border-radius:14px;box-shadow:0 18px 54px rgba(17,24,39,.20);overflow:hidden;
+  }
+  .nhead{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line-soft)}
+  .nhead h3{margin:0;font-size:14px;flex:1;font-weight:600}
+  .nhead .x{
+    width:24px;height:24px;border:0;background:transparent;border-radius:6px;cursor:pointer;
+    color:var(--muted);font-size:13px;line-height:1;
+  }
+  .nhead .x:hover{background:#eaecf0}
+  .nbody{padding:12px 16px;overflow:auto}
+  .ntip{
+    font-size:11.5px;color:var(--sub);line-height:1.75;background:#fafbfc;
+    border:1px solid var(--line-soft);border-radius:8px;padding:9px 11px;margin:0 0 10px;
+  }
+  .ntip b{color:var(--text)}
+  .nseg{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line-soft);font-size:12px}
+  .nseg:last-of-type{border-bottom:0}
+  .nseg .nn{
+    width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:#9c0c26;
+    font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .nseg .nr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nseg .nr i{font-style:normal;color:var(--muted);margin-left:6px}
+  .nseg .btn{height:26px;font-size:11px;padding:0 10px;flex:none}
+  .nfoot{display:flex;gap:8px;padding:11px 16px;border-top:1px solid var(--line-soft)}
+  .nfoot .btn{flex:1;height:32px;font-size:12px}
+  .nfoot .btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* 无 key 时的引导 */
+  .map-gate{
+    position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
+    background:#f4f5f7;padding:24px;
+  }
+  .map-gate.hide{display:none}
+  .gate-card{
+    max-width:520px;background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:26px 28px;box-shadow:0 10px 40px rgba(17,24,39,.07);
+  }
+  .gate-card h2{margin:0 0 6px;font-size:17px;letter-spacing:.2px}
+  .gate-card .sub{color:var(--sub);font-size:12.5px;line-height:1.7;margin-bottom:16px}
+  .gate-card ol{margin:0 0 16px;padding-left:18px;color:var(--sub);font-size:12.5px;line-height:2}
+  .gate-card ol b{color:var(--text);font-weight:600}
+  .gate-card .foot{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:12px;line-height:1.7}
+
+  .empty{
+    text-align:center;color:var(--muted);font-size:12px;padding:26px 10px;line-height:1.8;
+  }
+  .spinner{
+    width:13px;height:13px;border:2px solid #e6e8ec;border-top-color:var(--accent);
+    border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:5px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- 打印考核卡 ---------- */
+  #printArea{display:none}
+  @media screen and (max-width:760px){
+    .app{height:auto;min-height:100vh;flex-direction:column;overflow:visible}
+    .side{width:100%;flex:none;border-right:0}
+    .side-scroll{max-height:52vh;overflow-y:auto}
+    .stage{flex:none;min-height:52vh}
+    .map-gate{padding:12px;overflow:auto;align-items:flex-start}
+    .gate-card{width:100%;padding:16px}
+  }
+  @media print{
+    body{background:#fff}
+    .app{display:none !important}
+    #printArea{display:block !important;padding:0}
+    .pcard{page-break-after:always;padding:26px 30px;font-size:12px;color:#000}
+    .pcard h1{font-size:19px;margin:0 0 3px}
+    .pcard .pmeta{color:#555;font-size:11.5px;margin-bottom:14px}
+    .pcard .pstats{display:flex;gap:22px;margin:12px 0 16px;border-top:2px solid #111;border-bottom:1px solid #ccc;padding:10px 0}
+    .pcard .pstats div{font-size:11px;color:#333}
+    .pcard .pstats b{display:block;font-size:19px;color:#000}
+    .pcard table{width:100%;border-collapse:collapse;font-size:11.5px}
+    .pcard table th,.pcard table td{border-bottom:1px solid #e2e2e2;padding:6px 4px;text-align:left;vertical-align:top}
+    .pcard table th{color:#555;font-weight:600;font-size:10.5px;letter-spacing:.04em}
+    .pcard .pn{width:22px;color:#888}
+    .pcard .pchk{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:11.5px;margin:10px 0 16px}
+    .pcard .pfoot{margin-top:18px;font-size:10.5px;color:#777;border-top:1px solid #ddd;padding-top:8px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">智</div>
+      <div>
+        <h1>试驾路线智能设计器</h1>
+        <p>门店闭环 · 华为智驾考核场景自动编排</p>
+      </div>
+    </div>
+
+    <div class="side-scroll">
+      <!-- 1 接入配置 -->
+      <section class="block">
+        <h2><span class="num">1</span>地图服务接入</h2>
+        <div class="field">
+          <label>高德 Web端（JS API）Key</label>
+          <input type="password" id="jsKey" placeholder="请前往高德开放平台申请自有 key 并替换此占位符">
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label>安全密钥 securityJsCode</label>
+          <input type="password" id="secCode" placeholder="与 Key 配套的安全密钥（必填）">
+        </div>
+        <div class="input-row" id="mapSetupActions">
+          <button class="btn" id="saveKeyBtn" style="flex:1">启用共享地图</button>
+
+        </div>
+        <div class="status" id="keyStatus"></div>
+        <div class="hint" id="keyHint">首次设置后，所有通过工作台验证的人都能使用此地图配置。</div>
+      </section>
+
+      <!-- 2 起终点与目标 -->
+      <section class="block">
+        <h2><span class="num">2</span>门店与路线目标</h2>
+        <div class="field">
+          <label>经销商 / 4S 店（起点＝终点）</label>
+          <div class="input-row">
+            <input type="text" id="originInput" placeholder="输入门店名称或地址，如：华为智能生活馆·深圳万象天地">
+            <button class="btn" id="searchOriginBtn">搜索</button>
+          </div>
+          <div class="hint">也可直接点击地图取点，或输入「经度,纬度」。</div>
+          <div class="origin-chip" id="originChip">
+            <span class="dot"></span>
+            <span class="name">—</span>
+            <span class="coord">—</span>
+            <span class="reset" id="resetOrigin">重选</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>目标里程</label>
+          <div class="slider-row">
+            <input type="range" id="targetKm" min="8" max="24" step="1" value="15">
+            <span class="val" id="targetKmVal">15 km</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>目标时长区间（分钟）</label>
+          <div class="grid2">
+            <input type="text" id="minMin" value="30">
+            <input type="text" id="maxMin" value="40">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>环线尺度偏好</label>
+          <div class="seg" id="shapeSeg">
+            <button data-v="auto" class="on">均衡</button>
+            <button data-v="square">方正</button>
+            <button data-v="rect">长条形</button>
+          </div>
+          <div class="hint" id="shapeHint">只是控制环线的尺度与走向；途经点由最终路线的凸包顶点生成，必然落在红线上。</div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px">
+          <label>必考场景（关闭后不参与评分）</label>
+          <div class="checks" id="checkGroup"></div>
+        </div>
+
+        <button class="btn primary" id="genBtn" disabled>生成候选路线</button>
+        <div class="progress" id="progress">
+          <div class="bar"><i id="barFill"></i></div>
+          <div class="ptxt"><span id="ptxtLeft">准备中…</span><span id="ptxtRight"></span></div>
+        </div>
+      </section>
+
+      <!-- 3 候选结果 -->
+      <section class="block" style="border-bottom:none">
+        <h2><span class="num">3</span>候选路线</h2>
+        <div class="hint" style="margin-bottom:8px">排序：合格的凸多边形优先，其次按分数；偏凹的方案只作备选垫底。途经点取自路线凸包顶点，必定压在红线上。</div>
+        <div id="candList">
+          <div class="empty">填好门店与目标后<br>点击「生成候选路线」</div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div id="map"></div>
+
+    <div class="legend" id="legend" style="display:none">
+      <b>图例</b>
+      <div class="li"><span class="pin"></span>门店 / 起终点</div>
+      <div class="li"><span class="sw" style="background:#cf0a2c"></span>当前方案</div>
+      <div class="li"><span class="sw" style="background:#c3c9d3"></span>其他候选项</div>
+      <div class="li"><span class="sw" style="background:#1f6feb"></span>快速路 / 高架段</div>
+      <div class="li"><span class="wp">1</span>途经点（落在红线上）</div>
+      <div class="li"><span class="sw dash" style="background:#7c3aed"></span>凸包轮廓（凸多边形包络）</div>
+    </div>
+
+    <div class="detail" id="detail"></div>
+
+    <div class="navmodal" id="navModal">
+      <div class="navcard" id="navCard"></div>
+    </div>
+
+    <div class="map-gate" id="mapGate">
+      <div class="gate-card" id="gateCard"></div>
+    </div>
+  </main>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* =========================================================
+ * 试驾路线智能设计器
+ * 逻辑：以门店为圆心撒点 → 高德按途经点算闭环路线 → 六维打分 → 排名
+ * ========================================================= */
+
+const LS_KEY = 'td_route_cfg_v1';
+const KEY_PLACEHOLDER = '请前往高德开放平台申请自有 key 并替换此占位符';
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+
+const state = {
+  amap: null,
+  map: null,
+  mapReady: false,
+  origin: null,          // {lng, lat, name}
+  candidates: [],        // 已算好的候选
+  selectedId: null,
+  overlays: [],          // 地图覆盖物
+  generating: false,
+  seed: 0,
+  shape: 'auto',         // auto | square | rect
+  lastDriveError: '',
+  poiCache: new Map(),
+};
+
+const SCENES = [
+  { id: 'roundabout', label: '环岛通行' },
+  { id: 'expressway', label: '快速路/高架' },
+  { id: 'mixed', label: '人车混杂（适中）' },
+  { id: 'scenic', label: '城市风景' },
+  { id: 'left', label: '无保护左转' },
+  { id: 'ramp', label: '匝道汇入' },
+];
+// 掉头不在考核项里：客户坐在车上被「原地掉头」是最差的体验，且掉头口常被护栏封住。
+// 全程零掉头是硬约束，见 driveGateOf。
+const sceneOn = { roundabout: true, expressway: true, mixed: true, scenic: true, left: true, ramp: true };
+state.csp = [];
+
+// 记录被 CSP 拦截的请求（嵌入式预览会拦高德域名）
+document.addEventListener('securitypolicyviolation', (e) => {
+  try { state.csp.push((e.blockedURI || '') + ' ← ' + (e.violatedDirective || '')); } catch (err) {}
+});
+
+
+/* ---------------- 配置持久化（localStorage 不可用时自动降级到内存） ---------------- */
+const memStore = {};
+let lsBlocked = false;
+function lsGet(k) {
+  try {
+    const v = window.localStorage.getItem(k);
+    return v === null ? (k in memStore ? memStore[k] : null) : v;
+  } catch (e) {
+    lsBlocked = true;
+    return k in memStore ? memStore[k] : null;
+  }
+}
+function lsSet(k, v) {
+  try {
+    window.localStorage.setItem(k, v);
+  } catch (e) {
+    lsBlocked = true;
+    memStore[k] = v;
+  }
+}
+function loadCfg() {
+  try { return JSON.parse(lsGet(LS_KEY) || '{}'); } catch (e) { return {}; }
+}
+function saveCfg(patch) {
+  let cfg = {};
+  try { cfg = Object.assign(loadCfg(), patch); } catch (e) { cfg = patch || {}; }
+  try { lsSet(LS_KEY, JSON.stringify(cfg)); } catch (e) {}
+  return cfg;
+}
+
+/* ---------------- 界面骨架 ---------------- */
+function initUI() {
+  // 场景开关
+  const box = $('#checkGroup');
+  box.innerHTML = SCENES.map(s =>
+    `<label class="chk${sceneOn[s.id] ? ' on' : ''}" data-id="${s.id}">
+       <span class="box"></span><span>${s.label}</span>
+     </label>`).join('');
+  box.addEventListener('click', (e) => {
+    const el = e.target.closest('.chk');
+    if (!el) return;
+    const id = el.dataset.id;
+    sceneOn[id] = !sceneOn[id];
+    el.classList.toggle('on', sceneOn[id]);
+  });
+
+  // 里程滑块
+  const km = $('#targetKm');
+  km.addEventListener('input', () => { $('#targetKmVal').textContent = km.value + ' km'; });
+
+  // 环线形状
+  $('#shapeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.shape = b.dataset.v;
+    $$('#shapeSeg button').forEach(x => x.classList.toggle('on', x === b));
+    saveCfg({ shape: state.shape });
+    if (state.mapReady) hintShape();
+  });
+  hintShape();
+
+  const cfg = loadCfg();
+  if (cfg.origin) setOrigin(cfg.origin.lng, cfg.origin.lat, cfg.origin.name, true);
+  if (cfg.targetKm) {
+    $('#targetKm').value = cfg.targetKm;
+    $('#targetKmVal').textContent = cfg.targetKm + ' km';
+  }
+  if (cfg.shape) {
+    state.shape = cfg.shape;
+    $$('#shapeSeg button').forEach(x => x.classList.toggle('on', x.dataset.v === cfg.shape));
+    hintShape();
+  }
+
+  const useSharedMap = config => {
+    $('#jsKey').value = config.jsKey;
+    $('#secCode').value = config.secCode;
+    $('#jsKey').readOnly = $('#secCode').readOnly = true;
+    $('#mapSetupActions').style.display = 'none';
+    $('#keyHint').textContent = '正在使用工作台共享的高德配置。';
+    connectAMap(config.jsKey, config.secCode);
+  };
+  const shareMap = async () => {
+    const button = $('#saveKeyBtn');
+    button.disabled = true;
+    try {
+      const config = await parent.shareRouteMapConfig($('#jsKey').value.trim(), $('#secCode').value.trim());
+      useSharedMap(config);
+    } catch (error) {
+      setStatus('err', escapeHtml(error.message));
+      button.disabled = false;
+    }
+  };
+  $('#saveKeyBtn').addEventListener('click', shareMap);
+
+  $('#genBtn').addEventListener('click', generate);
+  $('#searchOriginBtn').addEventListener('click', searchOrigin);
+  $('#originInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchOrigin(); });
+
+  $('#resetOrigin').addEventListener('click', () => {
+    state.origin = null;
+    state.candidates = [];
+    state.selectedId = null;
+    saveCfg({ origin: null });
+    $('#originChip').classList.remove('show');
+    $('#originInput').value = '';
+    $('#detail').classList.remove('show');
+    $('#candList').innerHTML = '<div class="empty">填好门店与目标后<br>点击「生成候选路线」</div>';
+    clearOverlays();
+  });
+
+  const shared = parent.getRouteMapConfig();
+  if (shared) {
+    useSharedMap(shared);
+  } else {
+    $('#jsKey').value = cfg.jsKey || '';
+    $('#secCode').value = cfg.secCode || '';
+    renderGate('guide');
+    if (cfg.jsKey && cfg.secCode && location.origin === 'http://localhost:8971' &&
+        new URLSearchParams(parent.location.search).get('importMap') === '1') shareMap();
+  }
+}
+
+/* ---------------- 状态提示 ---------------- */
+function setStatus(kind, html) {
+  const el = $('#keyStatus');
+  if (!el) return;
+  if (!kind) { el.className = 'status'; el.innerHTML = ''; return; }
+  el.className = 'status show ' + kind;
+  if (kind === 'loading') {
+    el.innerHTML = '<span style="margin-top:1px"><span class="spinner"></span></span><div>' + html + '</div>';
+  } else {
+    el.innerHTML = '<span class="si">' + (kind === 'ok' ? '✓' : '!') + '</span><div>' + html + '</div>';
+  }
+}
+
+function hint(sel, text, cls) {
+  const el = $(sel);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'hint' + (cls ? ' ' + cls : '');
+}
+
+/* ---------------- 引导页 / 错误页 ---------------- */
+const GUIDE_HTML = `
+  <h2>先接入高德地图服务</h2>
+  <div class="sub">
+    路线规划、真实路网、沿途场景分析全部依赖高德数据。需要一对 Key：<b>Web端(JS API) Key</b> 和配套的 <b>安全密钥</b>。
+  </div>
+  <ol>
+    <li>打开 <b>console.amap.com</b>，注册/登录高德开放平台</li>
+    <li>「应用管理 → 我的应用 → 创建新应用」</li>
+    <li>添加 Key，<b>服务平台必须选「Web端(JS API)」</b></li>
+    <li>在「地图服务接入」中填写 <b>Key</b> 与 <b>安全密钥</b>，点「启用共享地图」</li>
+  </ol>
+  <div class="foot">
+    若 Key 已设置域名白名单，请加入当前工作台域名。
+  </div>`;
+
+function renderGate(kind, data) {
+  const gate = $('#mapGate'), card = $('#gateCard');
+  if (!gate || !card) return;
+  if (kind === 'ok') { gate.classList.add('hide'); return; }
+  gate.classList.remove('hide');
+
+  if (kind === 'guide') { card.innerHTML = GUIDE_HTML; return; }
+
+  if (kind === 'loading') {
+    card.innerHTML = `<h2>正在连接高德地图</h2>
+      <div class="sub"><span class="spinner"></span> ${data || '加载中…'}</div>`;
+    return;
+  }
+
+  if (kind === 'error') {
+    card.innerHTML = `<h2 style="color:#a10c26">${data.title}</h2>
+      <div class="sub">${data.desc || ''}</div>
+      <div class="status err show"><span class="si">!</span><div>${data.raw || '没有拿到有效的地图数据。'}</div></div>
+      <ol>${(data.checks || []).map(c => '<li>' + c + '</li>').join('')}</ol>
+      <div class="foot">可<span class="link" onclick="location.reload()">刷新页面</span>。</div>`;
+  }
+}
+
+/* ---------------- 高德 SDK 加载 ---------------- */
+function connectAMap(key, secCode) {
+  if (state.amap) { renderGate('ok'); return; }
+
+  renderGate('loading', '正在下载高德 SDK…');
+  setStatus('loading', '正在加载高德地图 SDK…');
+
+  // 捕获高德 SDK 内部通过 console.log 抛出的错误信息
+  window.__amapLog = '';
+  const origLog = console.log;
+  console.log = function () {
+    try {
+      const s = Array.prototype.slice.call(arguments).join(' ');
+      if (/AMap JSAPI/i.test(s)) window.__amapLog = s;
+    } catch (e) {}
+    return origLog.apply(console, arguments);
+  };
+
+  window._AMapSecurityConfig = { securityJsCode: secCode };
+
+  const script = document.createElement('script');
+  script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key) +
+    '&plugin=AMap.Driving,AMap.AutoComplete,AMap.Geocoder,AMap.PlaceSearch';
+
+  script.onerror = () => {
+    console.log = origLog;
+
+    // 场景一：被页面 CSP 拦截（WorkBuddy 内嵌预览强制下发 CSP 白名单）
+    const cspHit = state.csp.filter(u => /amap/i.test(u));
+    if (cspHit.length) {
+      setStatus('err', '<b>浏览器拦截了高德接口。</b>可在新标签页打开路线工具重试。');
+      renderGate('error', {
+        title: '预览面板拦截了高德接口',
+        desc: '当前页面的内容安全策略阻止了高德请求。',
+        raw: cspHit.join('；'),
+        checks: [
+          '点击工具顶部的「在新标签页打开」，或将工具网址复制到浏览器中打开。',
+        ],
+      });
+      return;
+    }
+
+    // 场景二：网络层被拦
+    setStatus('err', '<b>连不上高德服务器。</b>请检查网络或代理设置。');
+    renderGate('error', {
+      title: '连不上高德服务器',
+      desc: '页面没能从 webapi.amap.com 下载到地图 SDK。',
+      raw: 'SDK 脚本请求失败（网络层）。',
+      checks: [
+        '确认电脑能访问 https://webapi.amap.com',
+        '公司网络 / VPN 可能拦截了高德域名，换手机热点试一次',
+        '浏览器装了广告拦截插件时，请对本页面放行',
+        '若正在嵌入式预览里使用，请改用「启动.command」在独立浏览器打开',
+      ],
+    });
+  };
+
+  script.onload = () => {
+    console.log = origLog;
+
+    if (!window.AMap) {
+      const raw = window.__amapLog || '高德返回了错误脚本，未提供 AMap 对象（Error key）。';
+      setStatus('err', '<b>Key 没通过校验。</b>高德直接拒绝了这把 Key，最常见是服务平台类型选错。');
+      renderGate('error', {
+        title: 'Key 没通过高德校验',
+        desc: '高德返回了错误脚本，页面拿不到地图对象，所以点任何按钮都不会有反应。',
+        raw: raw,
+        checks: [
+          '创建 Key 时<b>服务平台必须选「Web端(JS API)」</b>；选成「Web服务」就会报 Error key',
+          'Key 复制时不要带空格、不要带引号，也不要用文档里的占位文字',
+          'Key 是否已被删除、停用，或应用被限流',
+          '安全密钥要和这把 Key 配套（新建 Key 会生成新的安全密钥）',
+        ],
+      });
+      return;
+    }
+
+    state.amap = window.AMap;
+    setStatus('loading', 'SDK 已加载，正在初始化地图…');
+    renderGate('loading', 'SDK 已加载，正在渲染底图…');
+    initMap();
+  };
+
+  document.head.appendChild(script);
+}
+
+function initMap() {
+  const AMap = state.amap;
+  const c = state.origin ? [state.origin.lng, state.origin.lat] : [114.057868, 22.543099];
+
+  try {
+    state.map = new AMap.Map('map', {
+      zoom: state.origin ? 13 : 12,
+      center: c,
+      viewMode: '2D',
+      showLabel: true,
+    });
+  } catch (e) {
+    setStatus('err', '<b>地图初始化失败。</b>' + (e && e.message ? e.message : ''));
+    renderGate('error', {
+      title: '地图初始化失败',
+      desc: 'SDK 加载成功，但地图对象创建时抛错，通常是安全密钥不合法。',
+      raw: String((e && e.message) || e),
+      checks: [
+        '确认「安全密钥 securityJsCode」与 Key 是同一应用下配套生成的',
+        '检查 Key 是否设置了域名白名单（开发阶段请清空）',
+      ],
+    });
+    return;
+  }
+
+  // SDK 可用就放开生成按钮，避免底图异常时界面完全卡死
+  $('#genBtn').disabled = false;
+
+  let completed = false;
+
+  state.map.on('complete', () => {
+    completed = true;
+    state.mapReady = true;
+    renderGate('ok');
+    $('#legend').style.display = 'flex';
+    $('#saveKeyBtn').textContent = '已连接';
+    setStatus('ok', '地图已就绪。设置门店与目标后即可生成路线。');
+    renderCandList();
+    if (state.origin) drawOriginOnly();
+  });
+
+  setTimeout(() => {
+    if (completed) return;
+
+    if (location.protocol === 'file:') {
+      setStatus('err', '<b>页面是用 file:// 直接打开的，高德会拒绝安全密钥校验。</b>必须通过 http 服务访问。');
+      renderGate('error', {
+        title: '不要双击打开这个文件',
+        desc: '你现在是用 file:// 方式打开的，浏览器会把来源识别为空（Origin: null），高德的安全密钥校验因此失败，地图永远是空白。',
+        raw: '把页面放到本地 http 服务下访问即可。',
+        checks: [
+          '打开工作台网址，从「销售工具助手」进入「试乘试驾路线工具」。',
+        ],
+      });
+      return;
+    }
+
+    setStatus('err', '<b>底图 9 秒内没渲染完成。</b>Key 已通过校验，问题多半在安全密钥或域名白名单。');
+    renderGate('error', {
+      title: '底图长时间没渲染出来',
+      desc: 'Key 通过校验、SDK 也加载了，但地图 9 秒内没有完成首次渲染。',
+      raw: '你可以先点左侧「生成候选路线」试试：路线能算出来，就只是底图瓦片被拦了。',
+      checks: [
+        '「安全密钥」是否与这把 Key 配套（重建 Key 后安全密钥也会变）',
+        'Key 是否设置了「域名白名单」，开发阶段请先清空',
+        '按 F12 打开控制台，看是否有 INVALID_USER_SCODE 报错',
+      ],
+    });
+  }, 9000);
+
+  // 地图取点
+  state.map.on('click', (e) => {
+    if (state.origin) return;
+    const lng = e.lnglat.getLng(), lat = e.lnglat.getLat();
+    setOrigin(lng, lat, '地图选点');
+  });
+
+  // 地址联想（绑定输入框，自动弹出候选下拉）
+  if (AMap.AutoComplete) {
+    const ac = new AMap.AutoComplete({ input: 'originInput', city: '全国', citylimit: false });
+    ac.on('select', (e) => {
+      const poi = e.poi;
+      if (poi && poi.location) {
+        const lng = typeof poi.location.getLng === 'function' ? poi.location.getLng() : poi.location.lng;
+        const lat = typeof poi.location.getLat === 'function' ? poi.location.getLat() : poi.location.lat;
+        setOrigin(lng, lat, poi.name || poi.district || '已选门店');
+      }
+    });
+  }
+
+  if (state.origin) drawOriginOnly();
+}
+
+/* ---------------- 起点 ---------------- */
+function setOrigin(lng, lat, name, silent) {
+  lng = num(lng); lat = num(lat);
+  if (!lng || !lat) return;
+  state.origin = { lng, lat, name: name || '门店' };
+  saveCfg({ origin: state.origin });
+
+  const chip = $('#originChip');
+  chip.classList.add('show');
+  chip.querySelector('.name').textContent = state.origin.name;
+  chip.querySelector('.coord').textContent = lng.toFixed(5) + ', ' + lat.toFixed(5);
+  if (!silent) setStatus('ok', '门店已定位：' + state.origin.name + '（' + lng.toFixed(5) + ', ' + lat.toFixed(5) + '）');
+
+  if (state.map) {
+    if (silent) return;
+    state.map.setZoomAndCenter(13, [lng, lat]);
+    drawOriginOnly();
+  }
+}
+
+function drawOriginOnly() {
+  if (!state.map || !state.origin) return;
+  clearOverlays();
+  const AMap = state.amap;
+  const m = new AMap.Marker({
+    position: [state.origin.lng, state.origin.lat],
+    content: '<div style="width:16px;height:16px;border-radius:50%;background:#cf0a2c;border:2.5px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35)"></div>',
+    offset: new AMap.Pixel(-8, -8),
+    zIndex: 300,
+  });
+  state.map.add(m);
+  state.overlays.push(m);
+}
+
+function searchOrigin() {
+  const v = $('#originInput').value.trim();
+  if (!v) { setStatus('err', '<b>请输入门店名称或地址。</b>'); return; }
+  const m = v.match(/^([\d.]+)\s*,\s*([\d.]+)$/);
+  if (m) { setOrigin(m[1], m[2], '指定坐标'); return; }
+  if (!state.amap) {
+    setStatus('err', '<b>地图还没连上，所以地址搜索没法用。</b>先在第 1 步填好 Key 与安全密钥，点「启用共享地图」。');
+    return;
+  }
+
+  setStatus('loading', '正在解析地址…');
+  const geocoder = new state.amap.Geocoder({ city: '全国' });
+  geocoder.getLocation(v, (status, result) => {
+    if (status === 'complete' && result.geocodes && result.geocodes.length) {
+      const g = result.geocodes[0];
+      setOrigin(g.location.lng, g.location.lat, g.formattedAddress || v);
+    } else {
+      setStatus('err', '<b>没找到这个地址。</b>换个关键词（例如「深圳 华为 万象天地」），或直接在地图上点选门店位置。');
+    }
+  });
+}
+
+/* ---------------- 几何工具 ---------------- */
+function offsetPoint(origin, bearingDeg, radiusMeters) {
+  const R = 6371000;
+  const br = bearingDeg * Math.PI / 180;
+  const lat1 = origin.lat * Math.PI / 180;
+  const lng1 = origin.lng * Math.PI / 180;
+  const d = radiusMeters / R;
+  const lat2 = Math.asin(Math.sin(lat1) * Math.cos(d) + Math.cos(lat1) * Math.sin(d) * Math.cos(br));
+  const lng2 = lng1 + Math.atan2(Math.sin(br) * Math.sin(d) * Math.cos(lat1), Math.cos(d) - Math.sin(lat1) * Math.sin(lat2));
+  return { lng: lng2 * 180 / Math.PI, lat: lat2 * 180 / Math.PI };
+}
+
+const DIRS = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+function dirName(bearing) {
+  return DIRS[Math.round(((bearing % 360) + 360) % 360 / 45) % 8];
+}
+
+/* ---------------- 候选生成：矩形 / 正方形环线 ---------------- */
+/* 局部坐标：x 向东、y 向北（米），相对门店；rot 为整个图形的方位角 */
+function localToGeo(origin, rot, x, y) {
+  const r = Math.hypot(x, y);
+  if (r < 1) return { lng: origin.lng, lat: origin.lat };
+  const bearing = rot + Math.atan2(x, y) * 180 / Math.PI;
+  return offsetPoint(origin, bearing, r);
+}
+
+/* 点到线段的最近点（米制近似投影） */
+function nearestOnSegment(p, a, b) {
+  const kx = 111320 * Math.cos(a.lat * Math.PI / 180), ky = 110540;
+  const bx = (b.lng - a.lng) * kx, by = (b.lat - a.lat) * ky;
+  const px = (p.lng - a.lng) * kx, py = (p.lat - a.lat) * ky;
+  const L2 = bx * bx + by * by;
+  let t = L2 > 1e-6 ? (px * bx + py * by) / L2 : 0;
+  t = clamp(t, 0, 1);
+  const dx = px - bx * t, dy = py - by * t;
+  return { lng: a.lng + (b.lng - a.lng) * t, lat: a.lat + (b.lat - a.lat) * t, d: Math.hypot(dx, dy) };
+}
+
+/* 把一组顶点吸附到实际路线上（路线折线本身就在道路上，吸附后顶点必然落在路面上） */
+function snapToPath(vertices, path) {
+  if (!path || path.length < 2) return { pts: vertices.slice(), maxShift: 0 };
+  let maxShift = 0;
+  const pts = vertices.map(v => {
+    let best = null;
+    for (let i = 1; i < path.length; i++) {
+      const r = nearestOnSegment(v, path[i - 1], path[i]);
+      if (!best || r.d < best.d) best = r;
+    }
+    if (!best) return v;
+    if (best.d > maxShift) maxShift = best.d;
+    return { lng: best.lng, lat: best.lat };
+  });
+  return { pts, maxShift };
+}
+
+/* Douglas-Peucker 折线简化（米制坐标） */
+function simplifyPath(pts, tol) {
+  if (pts.length < 3) return pts.slice();
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [i0, i1] = stack.pop();
+    const a = pts[i0], b = pts[i1];
+    const vx = b[0] - a[0], vy = b[1] - a[1];
+    const L = Math.hypot(vx, vy);
+    let bestI = -1, bestD = -1;
+    for (let i = i0 + 1; i < i1; i++) {
+      const p = pts[i];
+      const d = L < 1e-6
+        ? Math.hypot(p[0] - a[0], p[1] - a[1])
+        : Math.abs((p[0] - a[0]) * vy - (p[1] - a[1]) * vx) / L;
+      if (d > bestD) { bestD = d; bestI = i; }
+    }
+    if (bestD > tol && bestI > 0) {
+      keep[bestI] = 1;
+      stack.push([i0, bestI], [bestI, i1]);
+    }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+/* 凸性：路线围成的多边形面积 ÷ 凸包面积。
+ * =1 表示完全凸（没有凹进去的地方），越小说明凹得越厉害。 */
+function convexHull(pts) {
+  const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (P.length < 3) return P;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const p of P) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop(); upper.pop();
+  return lower.concat(upper);
+}
+
+function polyAreaAbs(pts) {
+  let s = 0;
+  for (let i = 0, n = pts.length; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    s += a[0] * b[1] - b[0] * a[1];
+  }
+  return Math.abs(s) / 2;
+}
+
+function convexityOf(path) {
+  if (!path || path.length < 8) return { convexity: 0, reflex: 0 };
+  const kx = 111320 * Math.cos(path[0].lat * Math.PI / 180), ky = 110540;
+  const raw = path.map(p => [(p.lng - path[0].lng) * kx, (p.lat - path[0].lat) * ky]);
+  // 起终点重合，去掉重复尾点，避免接缝处误判
+  while (raw.length > 3 && Math.hypot(raw[raw.length - 1][0] - raw[0][0], raw[raw.length - 1][1] - raw[0][1]) < 12) raw.pop();
+  const s = simplifyPath(raw, 22);
+  if (s.length < 4) return { convexity: 0, reflex: 0 };
+
+  const area = polyAreaAbs(s);
+  const hull = convexHull(s);
+  const hullArea = hull.length >= 3 ? polyAreaAbs(hull) : area;
+
+  // 顺时针/逆时针统一后数凹角
+  let signed = 0;
+  for (let i = 0, n = s.length; i < n; i++) {
+    const a = s[i], b = s[(i + 1) % n];
+    signed += a[0] * b[1] - b[0] * a[1];
+  }
+  const sign = signed >= 0 ? 1 : -1;
+  let reflex = 0;
+  for (let i = 0; i < s.length; i++) {
+    const a = s[(i - 1 + s.length) % s.length], b = s[i], c = s[(i + 1) % s.length];
+    const cr = ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) * sign;
+    if (cr >= 0) continue;
+    // 只有「真凹角」才计数：转角 ≥ 32°，且两条边都不能是短抖动
+    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    if (l1 < 55 || l2 < 55) continue;
+    const ang = Math.abs(((Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI + 540) % 360 - 180);
+    if (ang >= 32) reflex++;
+  }
+  return {
+    convexity: hullArea > 0 ? clamp(area / hullArea, 0, 1) : 0,
+    reflex,
+  };
+}
+
+/* 凹口定位：在简化折线上找出所有「向内凹」的顶点，返回它们的经纬度，
+ * 用于定向修复（只动凹口附近的那个途经点，而不是整体缩放）。 */
+function reflexHotspots(path, k) {
+  const out = [];
+  if (!path || path.length < 8) return out;
+  const kx = 111320 * Math.cos(path[0].lat * Math.PI / 180), ky = 110540;
+  const raw = path.map(p => [(p.lng - path[0].lng) * kx, (p.lat - path[0].lat) * ky]);
+  while (raw.length > 3 && Math.hypot(raw[raw.length - 1][0] - raw[0][0], raw[raw.length - 1][1] - raw[0][1]) < 12) raw.pop();
+  const s = simplifyPath(raw, 22);
+  if (s.length < 4) return out;
+
+  let signed = 0;
+  for (let i = 0, n = s.length; i < n; i++) {
+    const a = s[i], b = s[(i + 1) % n];
+    signed += a[0] * b[1] - b[0] * a[1];
+  }
+  const sign = signed >= 0 ? 1 : -1;
+  for (let i = 0; i < s.length; i++) {
+    const a = s[(i - 1 + s.length) % s.length], b = s[i], c = s[(i + 1) % s.length];
+    const cr = ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) * sign;
+    if (cr >= 0) continue;
+    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    if (l1 < 55 || l2 < 55) continue;
+    // 记录转角的「锐度」：转角越大，凹口越致命
+    const ang = Math.abs(((Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI + 540) % 360 - 180);
+    if (ang < 32) continue;
+    out.push({ x: b[0], y: b[1], sharp: Math.round(ang) });
+  }
+  out.sort((p, q) => q.sharp - p.sharp);
+  // 局部米制 → 经纬度
+  return out.slice(0, k || 3).map(p => ({
+    lng: path[0].lng + p.x / kx,
+    lat: path[0].lat + p.y / ky,
+    sharp: Math.round(p.sharp),
+  }));
+}
+
+/* 实际拐角数：简化后统计显著转角（≥ 阈值且两侧都是长边），即这条线真正有几个「边」 */
+function countBends(path) {
+  if (!path || path.length < 4) return 0;
+  const kx = 111320 * Math.cos(path[0].lat * Math.PI / 180), ky = 110540;
+  const raw = path.map(p => [(p.lng - path[0].lng) * kx, (p.lat - path[0].lat) * ky]);
+  const s = simplifyPath(raw, 26);
+  let bends = 0;
+  for (let i = 1; i < s.length - 1; i++) {
+    const l1 = Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]);
+    const l2 = Math.hypot(s[i + 1][0] - s[i][0], s[i + 1][1] - s[i][1]);
+    if (l1 < 120 || l2 < 120) continue;              // 短抖动不算「边」
+    const a = Math.atan2(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]);
+    const b = Math.atan2(s[i + 1][0] - s[i][0], s[i + 1][1] - s[i][1]);
+    let d = Math.abs(((b - a) * 180 / Math.PI + 540) % 360 - 180);
+    if (d >= 38) bends++;
+  }
+  return bends;
+}
+
+/* 识别本地路网主方向（0–90°）：让矩形的边顺着街道走，红线才会是干净的四边形 */
+function gridRotation(route) {
+  const steps = (route && route.steps) || [];
+  const bins = new Array(90).fill(0);
+  steps.forEach(s => {
+    const p = safeStepPath(s);
+    if (p.length < 2) return;
+    const a = p[0], b = p[p.length - 1];
+    const dx = (b.lng - a.lng) * 111320 * Math.cos(a.lat * Math.PI / 180);
+    const dy = (b.lat - a.lat) * 110540;
+    const len = Math.hypot(dx, dy);
+    if (len < 80) return;
+    const br = ((Math.atan2(dx, dy) * 180 / Math.PI) % 90 + 90) % 90;
+    const i = Math.round(br) % 90;
+    bins[i] += len;
+    bins[(i + 1) % 90] += len * 0.5;
+    bins[(i + 89) % 90] += len * 0.5;
+  });
+  let best = 0, bestV = -1;
+  for (let d = 0; d < 90; d++) {
+    let v = 0;
+    for (let k = -3; k <= 3; k++) v += bins[(d + k + 90) % 90] * (4 - Math.abs(k));
+    if (v > bestV) { bestV = v; best = d; }
+  }
+  return bestV > 0 ? best : 0;
+}
+
+/* 每条边超过这个长度就插一个「贴线点」，把路线压在四边形的边上 */
+const ANCHOR_MIN = 850;
+
+/* 把多边形的边展开成途经点序列：拐点 + 边中点贴线点。
+ * 只给拐点编号（①②③④），贴线点画成小圆点。
+ * 门店是起终点，不计入途经点。 */
+function expandAnchors(pts, maxAnchors) {
+  const poly = [[0, 0]].concat(pts, [[0, 0]]);
+  const out = [];
+  let anchors = 0;
+  for (let i = 0; i < poly.length - 1; i++) {
+    const a = poly[i], b = poly[i + 1];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (i > 0) out.push({ x: a[0], y: a[1], corner: true });
+    if (L > ANCHOR_MIN && anchors < maxAnchors) {
+      out.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, corner: false });
+      anchors++;
+    }
+  }
+  return out;
+}
+
+/* 迭代路网拟合：让矩形的每条边真正落在一条路上。
+ * 判据：一条边两端点之间的实际驾驶里程 ÷ 直线距离 ≤ 1.18，说明这两点在同一条路上（边是直的）。
+ * 不满足的边，按其子路径的垂直偏移中位数整体平移，再算一轮；最多 3 轮。
+ * 收敛后途经点只剩 3-4 个拐点，红线就是最少边数的多边形。 */
+function localProjector(origin, rot) {
+  const th = rot * Math.PI / 180;
+  const kx = 111320 * Math.cos(origin.lat * Math.PI / 180), ky = 110540;
+  return (p) => {
+    const dx = (p.lng - origin.lng) * kx;
+    const dy = (p.lat - origin.lat) * ky;
+    const b = Math.atan2(dx, dy), r = Math.hypot(dx, dy);
+    return [r * Math.sin(b - th), r * Math.cos(b - th)];
+  };
+}
+
+function rectCorners(rect) {
+  const c = [[rect.x1, rect.y0], [rect.x1, rect.y1], [rect.x0, rect.y1]];
+  if (Math.abs(rect.x0) > 1 || Math.abs(rect.y0) > 1) c.push([rect.x0, rect.y0]);
+  return c;
+}
+
+function nearestIdx(P, p) {
+  let bi = 0, bd = Infinity;
+  for (let i = 0; i < P.length; i++) {
+    const d = (P[i][0] - p[0]) * (P[i][0] - p[0]) + (P[i][1] - p[1]) * (P[i][1] - p[1]);
+    if (d < bd) { bd = d; bi = i; }
+  }
+  return bi;
+}
+
+function polyLen(pts) {
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  return s;
+}
+
+/* 子路径相对直线 a→b 的垂直偏移中位数（米，n = (-uy, ux) 方向为正） */
+function medianOffsetLocal(seg, a, b) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (L < 1) return null;
+  const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+  const offs = [];
+  for (let i = 0; i < seg.length; i++) {
+    const dx = seg[i][0] - a[0], dy = seg[i][1] - a[1];
+    offs.push(-dx * uy + dy * ux);
+  }
+  offs.sort((x, y) => x - y);
+  return offs[Math.floor(offs.length / 2)];
+}
+
+async function refineRectToRoads(origin, rot, rect0, maxIter) {
+  let rect = { x0: rect0.x0, y0: rect0.y0, x1: rect0.x1, y1: rect0.y1 };
+  let best = null;
+  const iters = maxIter || 3;
+  for (let iter = 0; iter < iters; iter++) {
+    const cornersGeo = rectCorners(rect).map(p => localToGeo(origin, rot, p[0], p[1]));
+    const route = await driveSearch(origin, cornersGeo, 32);
+    if (!route) return best;
+    const toLocal = localProjector(origin, rot);
+    const P = routePath(route).map(toLocal);
+    best = { rect: { x0: rect.x0, y0: rect.y0, x1: rect.x1, y1: rect.y1 }, route, converged: false };
+    if (P.length < 40) return best;
+
+    // 依次测量：门店 → c1(底) → c2(右) → c3(顶) → c4(左) → 门店
+    const seq = [[0, 0]].concat(rectCorners(rect), [[0, 0]]);
+    const moveMap = ['y0', 'x1', 'y1', 'x0', null];   // 第 5 段是回到门店的短接头，不动
+    let moved = 0;
+    for (let i = 0; i < seq.length - 1; i++) {
+      const key = moveMap[i];
+      if (!key) continue;
+      const a = seq[i], b = seq[i + 1];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 500) continue;
+      const ia = nearestIdx(P, a), ib = nearestIdx(P, b);
+      if (ia === ib) continue;
+      const lo = Math.min(ia, ib), hi = Math.max(ia, ib);
+      const seg = P.slice(lo, hi + 1);
+      const ratio = polyLen(seg) / L;
+      if (ratio <= 1.18) continue;                    // 这条边已经在同一条路上
+      const med = medianOffsetLocal(seg, a, b);
+      if (med === null || Math.abs(med) < 40 || Math.abs(med) > 500) continue;
+      if (key === 'x1') rect.x1 = clamp(rect.x1 + med, rect0.x1 * 0.5, rect0.x1 * 1.6);
+      else if (key === 'y1') rect.y1 = clamp(rect.y1 + med, rect0.y1 * 0.5, rect0.y1 * 1.6);
+      else if (key === 'x0') rect.x0 = clamp(rect.x0 + med, -260, 260);
+      else if (key === 'y0') rect.y0 = clamp(rect.y0 + med, -260, 260);
+      moved++;
+    }
+    best.converged = moved === 0;
+    if (!moved) break;
+  }
+  return best;
+}
+
+/* 由理想周长生成多边形折点（不含门店自身）。
+ * 边数 = 折点数 + 1，全部 ≤ 5。
+ * corner: 门店在拐角 → 4 条边；edge: 门店在长边中点 → 5 条边 */
+function shapeVertices(shape, perim, rect, pf) {
+  const pts = [];
+  const s = pf || 1;
+  if (shape.kind === 'rect') {
+    if (rect) {
+      // 已拟合到路网的矩形：远侧两边按 pf 缩放，门店侧偏移保持拟合值
+      const x1 = rect.x1 * s, y1 = rect.y1 * s;
+      if (shape.anchor === 'corner') {
+        pts.push([x1, rect.y0], [x1, y1], [rect.x0, y1]);
+        if (Math.abs(rect.x0) > 60 || Math.abs(rect.y0) > 60) pts.push([rect.x0, rect.y0]);
+      } else {
+        pts.push([x1, rect.y0], [x1, y1], [rect.x0, y1], [rect.x0, rect.y0]);
+      }
+      const w = Math.abs(x1 - rect.x0), h = Math.abs(y1 - rect.y0);
+      return { pts, w, h, p: 2 * (w + h), edges: shape.anchor === 'corner' ? 4 : 5 };
+    }
+    const h = (perim / 2) / (1 + shape.ratio);  // 短边
+    const w = h * shape.ratio;                  // 长边
+    if (shape.anchor === 'corner') {
+      pts.push([w, 0], [w, h], [0, h]);
+    } else {
+      pts.push([w / 2, 0], [w / 2, h], [-w / 2, h], [-w / 2, 0]);
+    }
+    return { pts, w, h, p: 2 * (w + h), edges: pts.length + 1 };
+  }
+  // 正五边形：门店为一个顶点，两条边各偏 54°，每次转向 72°
+  const a = perim / 5;
+  let px = 0, py = 0;
+  for (let k = 1; k <= 4; k++) {
+    const ba = (-54 + (k - 1) * 72) * Math.PI / 180;
+    px += a * Math.sin(ba);
+    py += a * Math.cos(ba);
+    pts.push([px, py]);
+  }
+  return { pts, w: 0, h: 0, p: 5 * a, edges: 5 };
+}
+
+/* 形状族：只留 4 条边的正方形 / 长方形 —— 边越少越直，符合「能走直线走直线」。
+ * rot:0 表示长边顺着路网主方向，rot:90 是横置；pf 是周长系数（只改大小）。 */
+const SHAPES = [
+  { key: 'sq4',   kind: 'rect', ratio: 1.00, anchor: 'corner', rot: 0, pf: 1.00, policy: 32, tag: '正方形',        shapeName: '正方形' },
+  { key: 'rc43',  kind: 'rect', ratio: 1.30, anchor: 'corner', rot: 0, pf: 1.00, policy: 32, tag: '长方形 1.3:1',  shapeName: '长方形' },
+  { key: 'rc4',   kind: 'rect', ratio: 1.65, anchor: 'corner', rot: 0, pf: 1.00, policy: 32, tag: '长方形 1.65:1', shapeName: '长方形' },
+  { key: 'fast4', kind: 'rect', ratio: 2.10, anchor: 'corner', rot: 0, pf: 1.00, policy: 32, tag: '长条 2.1:1',    shapeName: '长方形' },
+];
+
+/* 搜索网格：每个形状铺 3 个尺度，再加 1 个横置方向 —— 全部 4 条边，边越少越直 */
+
+function pickShapes(mode) {
+  if (mode === 'square') return SHAPES.filter(s => s.kind === 'rect' && s.ratio === 1);
+  if (mode === 'rect') return SHAPES.filter(s => s.kind === 'rect' && s.ratio > 1);
+  return SHAPES;
+}
+
+function hintShape() {
+  const n = pickShapes(state.shape).length;
+  const total = n * 4 + 7; // n×3 尺度 + n×1 朝向 + 里程校准/角度微调
+  const base = n + ' 种基准矩形（全部 4 条边）× 3 档尺度 × 2 种朝向批量算路，再叠加里程校准与角度微调';
+  const txt = {
+    auto:
+      '候选池：' + base + '，约 ' + total + ' 条闭环。排序先看「走直线 + 大路占比」，绕远路和钻小路都会重罚。',
+    square: '候选池：' + base + '，约 ' + total + ' 条，形状偏向方正（长宽接近 1:1）。',
+    rect: '候选池：' + base + '，约 ' + total + ' 条，形状偏向长条（长宽 1.3–2.1:1）。',
+  }[state.shape || 'auto'];
+  const el = $('#shapeHint');
+  if (el) el.textContent = txt;
+}
+
+function buildPlan(origin, params, seed, scale, shapes) {
+  // 理想周长：优先用两点标定结果 周长 = (目标里程 - 固定开销 a) / 系数 b；
+  // 没有标定数据时退回单系数 k。五边形与矩形分开标定（绕行特性不同）。
+  const jit = params.rect ? 1 : 1 + (((seed || 0) % 5) - 2) * 0.03;
+  const tgt = params.targetKm * 1000;
+  const list = (shapes || pickShapes(params.shape));
+  const baseRot = params.baseRot || 0;   // 本地路网主方向：让四边形的边顺着街道
+  return list.map((s, i) => {
+    const cf = s.kind === 'pent' ? (params.calib && params.calib.pent) : (params.calib && params.calib.rect);
+    let perim;
+    if (cf) perim = clamp((tgt - cf.a) / cf.b, 1500, 80000) * (scale || 1) * jit;
+    else perim = tgt / (params.k || 1.3) * (scale || 1) * jit;
+    const rot = (((baseRot + (s.rot || 0)) % 360) + 360) % 360;
+    const pf = (s.pf || 1) * (scale || 1);
+    const g = shapeVertices(s, perim, params.rect || null, pf);
+    // 拐点 + 每条长边的贴线点：保证路线被压在四边形的边上，而不是抄近路切斜线
+    const exp = params.anchors === false
+      ? g.pts.map(([x, y]) => ({ x, y, corner: true }))
+      : expandAnchors(g.pts, 5);
+    const waypoints = exp.map(p => localToGeo(origin, rot, p.x, p.y));
+    const cornerFlags = exp.map(p => p.corner);
+    const edges = g.edges;
+    // 种子只用于控制「规模 + 走向 + 长宽」，不再是最终途经点：
+    // 最终途经点由实际路线的凸包顶点生成（见 deriveWaypoints）。
+    const label = (s.kind === 'pent' ? '块状' : (s.ratio >= 2 ? '长条' : s.ratio >= 1.3 ? '长方形' : '正方形')) +
+      (s.kind === 'rect' ? ' ' + s.ratio.toFixed(2) + ':1' : '');
+    return {
+      id: s.key + '-' + i,
+      pattern: s,
+      shape: { kind: s.kind, ratio: s.ratio, anchor: s.anchor, w: g.w, h: g.h, p: g.p, edges, name: label },
+      rot,
+      ideal: [{ lng: origin.lng, lat: origin.lat }].concat(waypoints, [{ lng: origin.lng, lat: origin.lat }]),
+      name: dirName(rot) + '向 · ' + label,
+      waypoints,
+      cornerFlags,
+      policy: s.policy,
+      scaleUsed: (scale || 1),
+      route: null,
+      metrics: null,
+      fit: null,
+      score: 0,
+      breakdown: [],
+      poi: null,
+      error: null,
+    };
+  });
+}
+
+/* ---------------- 算路（途经点闭环） ---------------- */
+function driveSearch(origin, waypoints, policy) {
+  return new Promise((resolve) => {
+    const AMap = state.amap;
+    let settled = false;
+    const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
+    const timer = setTimeout(() => finish(null), 14000);
+    try {
+      const driving = new AMap.Driving({ policy: policy });
+      driving.search(
+        [origin.lng, origin.lat],
+        [origin.lng, origin.lat],
+        { waypoints: waypoints.map(w => [w.lng, w.lat]) },
+        (status, result) => {
+          clearTimeout(timer);
+          if (status === 'complete' && result && result.routes && result.routes.length) {
+            finish(result.routes[0]);
+          } else {
+            state.lastDriveError = (result && result.info) || status || 'unknown';
+            finish(null);
+          }
+        }
+      );
+    } catch (e) {
+      clearTimeout(timer);
+      state.lastDriveError = String(e && e.message || e);
+      finish(null);
+    }
+  });
+}
+
+/* 带兜底的算路：策略回退 → 途经点收缩（顶点可能落在小区/封闭区域等不可达位置）
+ * snap: 把途经点吸附到实际路线上，保证途经点标在路上
+ * refine: 吸附位移较大时重算一次，让四边形的边真正落在道路上 */
+function routePath(route) {
+  const out = [];
+  ((route && route.steps) || []).forEach(s => {
+    const p = safeStepPath(s);
+    if (p.length) out.push.apply(out, p);
+  });
+  return out;
+}
+
+function applySnap(cand, route) {
+  const path = routePath(route);
+  if (path.length < 4) return 0;
+  const sn = snapToPath(cand.waypoints, path);
+  if (sn.maxShift >= 0.5) {
+    cand.waypoints = sn.pts;
+    cand.ideal = [{ lng: state.origin.lng, lat: state.origin.lat }]
+      .concat(sn.pts, [{ lng: state.origin.lng, lat: state.origin.lat }]);
+    cand.snapShift = Math.round(sn.maxShift);
+  }
+  return sn.maxShift;
+}
+
+async function solveRoute(cand, refine) {
+  let route = await driveSearch(state.origin, cand.waypoints, cand.policy);
+  if (!route && cand.policy !== 32) {
+    await new Promise(r => setTimeout(r, 200));
+    route = await driveSearch(state.origin, cand.waypoints, 32);
+  }
+  if (!route) {
+    for (const f of [0.78, 0.6]) {
+      await new Promise(r => setTimeout(r, 200));
+      const shrink = cand.waypoints.map(w => ({
+        lng: state.origin.lng + (w.lng - state.origin.lng) * f,
+        lat: state.origin.lat + (w.lat - state.origin.lat) * f,
+      }));
+      route = await driveSearch(state.origin, shrink, 32);
+      if (route) { cand.waypoints = shrink; cand.shrunk = f; break; }
+    }
+  }
+  if (!route) return route;
+
+  const shift = applySnap(cand, route);
+
+  // 顶点原本悬在小区/地块里时，会逼着路线绕进去再绕出来（多出好几个拐角）。
+  // 吸附到路面后重算一次，红线才会是干净的四边形。
+  // refine 为 true 用严格阈值 14m；传数字则用该阈值；传 false 不重算。
+  const th = refine === true ? 14 : (typeof refine === 'number' ? refine : Infinity);
+  if (shift > th) {
+    await new Promise(r => setTimeout(r, 160));
+    const r2 = await driveSearch(state.origin, cand.waypoints, 32);
+    if (r2) {
+      route = r2;
+      applySnap(cand, route);
+    }
+  }
+  return route;
+}
+
+function safeStepPath(step) {
+  const p = step.path || step.polyline || [];
+  return p.map(pt => {
+    if (typeof pt.getLng === 'function') return { lng: pt.getLng(), lat: pt.getLat() };
+    if (Array.isArray(pt)) return { lng: num(pt[0]), lat: num(pt[1]) };
+    return { lng: num(pt.lng), lat: num(pt.lat) };
+  }).filter(x => x.lng && x.lat);
+}
+
+/* 急回头（掉头钩）定位：转角 > 110° 的顶点，典型成因是途经点被中间隔离带/单行
+ * 挡住，路线冲过去 → 掉头 → 折回来，在图上形成一个尖刺。 */
+function sharpReversals(path, k) {
+  const out = [];
+  if (!path || path.length < 8) return out;
+  const kx = 111320 * Math.cos(path[0].lat * Math.PI / 180), ky = 110540;
+  const raw = path.map(p => [(p.lng - path[0].lng) * kx, (p.lat - path[0].lat) * ky]);
+  const s = simplifyPath(raw, 18);
+  for (let i = 1; i < s.length - 1; i++) {
+    const a = s[i - 1], b = s[i], c = s[i + 1];
+    const ang = Math.abs(((Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI + 540) % 360 - 180);
+    if (ang > 110) out.push({ x: b[0], y: b[1], sharp: Math.round(ang) });
+  }
+  out.sort((p, q) => q.sharp - p.sharp);
+  return out.slice(0, k || 2).map(p => ({
+    lng: path[0].lng + p.x / kx,
+    lat: path[0].lat + p.y / ky,
+    sharp: p.sharp,
+  }));
+}
+
+function nearestPathIdxGeo(path, pt) {
+  let bi = 0, bd = Infinity;
+  for (let i = 0; i < path.length; i++) {
+    const d = Math.pow((path[i].lng - pt.lng) * 96000, 2) + Math.pow((path[i].lat - pt.lat) * 111000, 2);
+    if (d < bd) { bd = d; bi = i; }
+  }
+  return bi;
+}
+
+/* 从实际路线自身提取途经点：取路线折线的凸包顶点。
+ * 凸包顶点必然落在红线上（是多边形边界，不是内部），且天然构成一个凸多边形 ——
+ * 不再要求几个途经点自己连成长方形。凸包顶点过多时，反复删掉「面积损失最小」的那个，
+ * 只留下最显著的几个拐角；相邻过近的点也合并掉。
+ * 返回 { pts: 按行车顺序排列的途经点, hull: 凸包多边形（用于画虚线） } */
+function deriveWaypoints(path, origin, maxN) {
+  const empty = { pts: [], hull: [] };
+  if (!path || path.length < 8) return empty;
+  const N = maxN || 5;
+  const kx = 111320 * Math.cos(origin.lat * Math.PI / 180), ky = 110540;
+  const loc = path.map(p => [(p.lng - origin.lng) * kx, (p.lat - origin.lat) * ky]);
+
+  // 抽稀（约每 25m 取一个点），凸包不受点密度影响
+  const thin = [loc[0]];
+  for (let i = 1; i < loc.length; i++) {
+    const q = thin[thin.length - 1];
+    if (Math.hypot(loc[i][0] - q[0], loc[i][1] - q[1]) >= 25) thin.push(loc[i]);
+  }
+  if (thin.length < 4) return empty;
+
+  const areaLoss = (a, b, c) =>
+    Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+
+  let hull = convexHull(thin).slice();
+  // 门店本身是起终点，离它 120m 内的凸包点不作为途经点
+  hull = hull.filter(p => Math.hypot(p[0], p[1]) > 120);
+  if (hull.length < 3) return empty;
+
+  // 相邻过近的点先合并（<260m 且总点数 >3）
+  const minGap = 260;
+  let guard = 0;
+  while (hull.length > 3 && guard++ < 60) {
+    let wi = -1, wv = Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[(i - 1 + hull.length) % hull.length], b = hull[i], c = hull[(i + 1) % hull.length];
+      const gap = Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]));
+      if (gap < minGap) {
+        const v = areaLoss(a, b, c);
+        if (v < wv) { wv = v; wi = i; }
+      }
+    }
+    if (wi < 0) break;
+    hull.splice(wi, 1);
+  }
+
+  // 顶点仍然太多 → 每次删掉面积损失最小的那个（保留形状骨架）
+  guard = 0;
+  while (hull.length > N && guard++ < 30) {
+    let bi = 0, bv = Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[(i - 1 + hull.length) % hull.length], b = hull[i], c = hull[(i + 1) % hull.length];
+      const v = areaLoss(a, b, c);
+      if (v < bv) { bv = v; bi = i; }
+    }
+    hull.splice(bi, 1);
+  }
+  if (hull.length < 3) return empty;
+
+  const hullGeo = hull.map(([x, y]) => ({ lng: origin.lng + x / kx, lat: origin.lat + y / ky }));
+  // 每个凸包点映射回路线折线上的真实点位（保证严丝合缝压在红线上），并按行车顺序排序
+  const pts = hullGeo.map(p => path[nearestPathIdxGeo(path, p)]);
+  const seen = {};
+  const ordered = [];
+  pts.map((p, i) => ({ p, i: nearestPathIdxGeo(path, p) }))
+    .sort((a, b) => a.i - b.i)
+    .forEach(o => {
+      const key = o.i;
+      if (seen[key]) return;
+      seen[key] = 1;
+      ordered.push(o.p);
+    });
+  return { pts: ordered, hull: hullGeo };
+}
+
+/* 把候选的途经点统一改成「实际路线凸包顶点」—— 途经点因此在红线边界上，
+ * 不会浮在多边形内部。 */
+function attachWaypoints(cand) {
+  const path = cand.metrics && cand.metrics.fullPath;
+  if (!path || path.length < 8) return;
+  const r = deriveWaypoints(path, state.origin, 5);
+  if (r.pts.length < 3) return;
+  cand.waypoints = r.pts;
+  cand.cornerFlags = r.pts.map(() => true);
+  cand.hull = r.hull;
+  cand.ideal = null;                 // 不再画「理想矩形」，改画路线自身的凸包
+  cand.wpOnPath = true;
+  cand.snapShift = 0;
+  if (cand.shape) cand.shape.edges = r.pts.length;   // 实际途经点（凸包拐角）数
+}
+
+/* 凸度/凹口定向修复：只动「造成凹口或掉头钩的那个途经点」。
+ * 修复策略按优先级尝试：①沿行车方向前移 60m（跨过隔离带）
+ * ②往门店方向收一点 ③直接删掉该途经点（边数更少）。
+ * 只在凸度明确提升时才接受，否则原样回退。 */
+async function repairConcave(cand, params, rounds) {
+  let cur = { route: cand.route, metrics: cand.metrics };
+  for (let r = 0; r < (rounds || 2); r++) {
+    const cvx = cur.metrics.convexity || 0;
+    if (cvx >= 0.92) break;
+    const hooks = sharpReversals(cur.metrics.fullPath, 1);
+    const dents = reflexHotspots(cur.metrics.fullPath, 2);
+    if (!hooks.length && !dents.length) break;
+    const hot = hooks.length ? hooks[0] : dents[0];
+
+    // 找到离问题点最近的途经点
+    let wi = -1, wd = Infinity;
+    cand.waypoints.forEach((w, i) => {
+      const d = Math.hypot((w.lng - hot.lng) * 96000, (w.lat - hot.lat) * 111000);
+      if (d < wd) { wd = d; wi = i; }
+    });
+    if (wi < 0) break;
+
+    const trials = [];
+    const mk = (pts, why) => ({
+      pts,
+      why,
+      ideal: [{ lng: state.origin.lng, lat: state.origin.lat }].concat(pts, [{ lng: state.origin.lng, lat: state.origin.lat }]),
+    });
+    const w0 = cand.waypoints[wi];
+    if (hooks.length) {
+      // ① 沿行车方向前移：把途经点挪过隔离带/单行口
+      const path = cur.metrics.fullPath;
+      const pi = nearestPathIdxGeo(path, cand.waypoints[wi]);
+      const step = Math.max(2, Math.floor(path.length * 0.02));
+      const pj = Math.min(path.length - 1, pi + step);
+      trials.push(mk(cand.waypoints.map((w, i) => (i === wi ? path[pj] : w)), '前移过钩'));
+    }
+    // ② 收缩
+    const f = r === 0 ? 0.72 : 0.55;
+    trials.push(mk(cand.waypoints.map((w, i) => (i === wi
+      ? { lng: state.origin.lng + (w0.lng - state.origin.lng) * f, lat: state.origin.lat + (w0.lat - state.origin.lat) * f }
+      : w)), '收缩'));
+    // ③ 删点（保证至少留 3 个拐点，环不至于瘪掉）
+    if (cand.waypoints.length > 3) {
+      trials.push(mk(cand.waypoints.filter((_, i) => i !== wi), '删点'));
+    }
+
+    let best = null;
+    for (const t of trials) {
+      await new Promise(x => setTimeout(x, 180));
+      const r2 = await driveSearch(state.origin, t.pts, 32);
+      if (!r2) continue;
+      const m2 = analyze(r2);
+      const key = [(m2.convexity || 0), -(m2.bends || 0)];
+      if (!best || key[0] > best.m.convexity || (key[0] === best.m.convexity && key[1] > -best.m.bends)) {
+        best = { route: r2, m: m2, t };
+      }
+      if ((m2.convexity || 0) >= 0.95) break;
+    }
+    if (best && (best.m.convexity || 0) > cvx + 0.01) {
+      cand.waypoints = best.t.pts;
+      cand.ideal = best.t.ideal;
+      cand.repairNote = best.t.why;
+      cur = { route: best.route, metrics: best.m };
+      cand.repaired = (cand.repaired || 0) + 1;
+    } else {
+      break;
+    }
+    await new Promise(x => setTimeout(x, 180));
+  }
+  return cur;
+}
+
+/* 拉直：同一条形状，去掉「边中点贴线点」，只用四个拐角重算一次。
+ * 贴线点的作用是把路线压在边上，但它也常常把路线拽去绕一个小弯；
+ * 只留拐角时，高德会走「拐角之间最直接的那条路」，红线更直、拐角更少。
+ * 只在确实更直、里程没跑偏、大路没变少时才采纳。 */
+const EXP_RE = /高速|快速|高架|环路|绕城|外环|隧道/;
+const RAMP_RE = /匝道|进入.*(高速|快速|高架)|驶出.*(高速|快速|高架)|汇入|驶入/;
+/* 大路识别：高德只回传路名，拿不到车道数，所以用「路名特征 + 连续长度 + 路段均速」综合判定。
+ * 命中这些后缀/关键词的，基本都是城市主干道（客户坐着宽敞、智驾表现也稳）。 */
+const ARTERIAL_RE = /(高速|快速|高架|大道|大街|大路|环路|环线|绕城|外环|内环|隧道|大桥|立交|国道|省道)/;
+/* 典型的窄路 / 内部路：能不走进就不走进 */
+const SMALL_RE = /(辅路|支路|巷|胡同|村道|内部|停车场|步行|无名|通道)/;
+/* 汽车「进不去 / 不该进」的路：小区内部路、园区厂区路、地库、步行街。
+ * 这类路段高德路网里有、也能算出驾车路线，但现实中门口有闸机、限行或不对外开放，
+ * 客户坐在车里看到车开进别人小区，会直接质疑这条试驾线的专业度 —— 必须硬淘汰。 */
+const RESIDENTIAL_RE = /(内部路|内部道路|小区|园区|厂区|厂内|院内|营区|地库|车库|停车场|步行街|步行道|商业街内部|村内道路|自建路)/;
+
+
+/* 结构化分析一条路线 */
+function analyze(route) {
+  const steps = (route.steps || []).filter(s => s && s.distance !== undefined);
+  let dist = 0, time = 0;
+  let roundabouts = 0, uturns = 0, lefts = 0, rights = 0, ramps = 0;
+  let expDist = 0, expSteps = 0, tollDist = 0;
+  let mainDist = 0, secDist = 0, smallDist = 0, mainWeighted = 0;
+  // 通行质感：这条线到底能不能顺畅开过去
+  let resDist = 0, junkDist = 0, junkSegs = 0, viaStops = 0, unnamedDist = 0;
+  const resRoads = {};
+  const marks = [];
+  const timeline = [];
+  const fullPath = [];
+  let cum = 0;
+
+  // 预扫：同名道路累计里程 —— 一条连续 500m 以上的同名道路通常是主干道
+  const roadLen = {};
+  steps.forEach(s => {
+    const rd = String(s.road || s.roadName || '').trim();
+    if (rd) roadLen[rd] = (roadLen[rd] || 0) + num(s.distance);
+  });
+
+  // 先算总距离，用于缺失 time 的兜底分配
+  const rawTotalDist = num(route.distance) || steps.reduce((a, s) => a + num(s.distance), 0);
+  const rawTotalTime = num(route.time) || 0;
+  const fallbackSpeed = rawTotalTime > 0 ? rawTotalDist / rawTotalTime : 8.3; // m/s
+
+  steps.forEach((s, i) => {
+    const d = num(s.distance);
+    const t = num(s.time) || d / fallbackSpeed;
+    const road = (s.road || s.roadName || '');
+    const act = (s.action || '') + ' ' + (s.assistant_action || '') + ' ' + (s.instruction || '');
+    const speed = d > 0 ? d / Math.max(t, 1) : 0;
+
+    dist += d; time += t;
+    if (num(s.tollDistance) > 0) tollDist += num(s.tollDistance);
+
+    const isExp = (speed > 13.2 && d >= 250) || (EXP_RE.test(road) && speed > 11);
+    if (isExp) { expDist += d; expSteps++; }
+
+    // 三级道路：主干道（大道/大街/快速路等）= 1.0 分，有名字的普通道路 = 0.6 分，
+    // 无名路 / 辅路 / 小区内部路 = 0 分。加权后除以总里程就是「大路占比」。
+    let roadW = 0;
+    if (road) {
+      if (SMALL_RE.test(road)) roadW = 0;
+      else if (ARTERIAL_RE.test(road)) roadW = 1;
+      else roadW = 0.6;
+      if ((roadLen[road] || 0) >= 900 && roadW < 1 && !SMALL_RE.test(road)) roadW = 1;  // 成段长路也算主干
+    }
+    if (roadW >= 1) mainDist += d;
+    else if (roadW > 0) secDist += d;
+    else smallDist += d;
+    mainWeighted += d * roadW;
+
+    // 汽车进不去的路：小区内部路 / 园区厂区路 / 地库 / 步行街 —— 硬指标
+    if (road && RESIDENTIAL_RE.test(road)) {
+      resDist += d;
+      resRoads[road] = (resRoads[road] || 0) + d;
+    }
+    // 无名碎段：高德在「途经点」处会机械地做「到达途经地 → 原地掉头 → 再回来」，
+    // 吐出一连串 2~120m 的无名短段。段数越多，图上越像在原地打转、往院子里钻。
+    if (!road) unnamedDist += d;
+    if (!road && d > 0 && d < 120) { junkSegs++; junkDist += d; }
+    if (/到达途经地|到达途经点/.test(s.instruction || '')) viaStops++;
+
+    const isRb = /环岛/.test(act);
+    // 高德的文案两种写法都在用：「掉头」和「调头」，只匹配其中一种会漏统计
+    const isUt = /(掉头|调头)/.test(act);
+    const isLt = /左转/.test(act);
+    const isRt = /右转/.test(act);
+    const isRamp = RAMP_RE.test(act) && !isExp;
+
+    if (isRb) { roundabouts++; marks.push({ type: '环岛', step: i, text: s.instruction || '进入环岛', dist: cum }); }
+    if (isUt) { uturns++; marks.push({ type: '掉头', step: i, text: s.instruction || '掉头', dist: cum }); }
+    if (isLt) { lefts++; marks.push({ type: '左转', step: i, text: s.instruction || '左转', dist: cum }); }
+    if (isRt) rights++;
+    if (isRamp) { ramps++; marks.push({ type: '匝道', step: i, text: s.instruction || '匝道汇入', dist: cum }); }
+
+    const path = safeStepPath(s);
+    if (path.length) fullPath.push.apply(fullPath, path);
+
+    timeline.push({
+      idx: i, dist: cum, d, t, road, path,
+      instruction: s.instruction || '',
+      isExp, isRb, isUt, isLt, isRamp,
+    });
+    cum += d;
+  });
+
+  const cc = convexityOf(fullPath);
+
+  // 直线度 = 凸包周长 ÷ 实际里程。凸包周长是这条环线的「最短可能周长」，
+  // 实际里程比它多出来的部分，全是绕路 / 拐弯 / 贴着小路走带来的。
+  // 越接近 1 越「走直线」，0.7 以下就已经明显弯弯绕绕了。
+  let straightness = 0, hullPerim = 0;
+  if (fullPath.length >= 8 && dist > 0) {
+    const kx0 = 111320 * Math.cos(fullPath[0].lat * Math.PI / 180), ky0 = 110540;
+    const thinPts = [];
+    for (let i = 0; i < fullPath.length; i++) {
+      const q = [fullPath[i].lng * kx0, fullPath[i].lat * ky0];
+      const last = thinPts[thinPts.length - 1];
+      if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 22) thinPts.push(q);
+    }
+    if (thinPts.length >= 4) {
+      const h = convexHull(thinPts);
+      for (let i = 0; i < h.length; i++) {
+        const a = h[i], b = h[(i + 1) % h.length];
+        hullPerim += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      }
+      straightness = clamp(hullPerim / Math.max(dist, 1), 0, 1);
+    }
+  }
+
+  // 主要道路清单（按里程排序），用来在详情里给调度员看「这条线走了哪些大路」
+  const majorRoads = Object.keys(roadLen)
+    .filter(r => (ARTERIAL_RE.test(r) || roadLen[r] >= 600) && !SMALL_RE.test(r))
+    .sort((a, b) => roadLen[b] - roadLen[a])
+    .slice(0, 6)
+    .map(r => ({ name: r, dist: Math.round(roadLen[r]) }));
+
+  return {
+    dist: dist || rawTotalDist,
+    time: time || rawTotalTime,
+    roundabouts, uturns, lefts, rights, ramps,
+    expDist, expRatio: dist > 0 ? expDist / dist : 0,
+    mainDist, secDist, smallDist,
+    arterialRatio: dist > 0 ? mainWeighted / dist : 0,
+    mainRoadRatio: dist > 0 ? mainDist / dist : 0,
+    smallRoadRatio: dist > 0 ? smallDist / dist : 0,
+    // 通行质感（能不能顺畅开过去）
+    residentialDist: resDist,
+    residentialRoads: Object.keys(resRoads)
+      .sort((a, b) => resRoads[b] - resRoads[a])
+      .map(r => ({ name: r, dist: Math.round(resRoads[r]) })),
+    junkSegs, junkDist,
+    unnamedDist,
+    unnamedRatio: dist > 0 ? unnamedDist / dist : 0,
+    viaStops,
+    straightness, hullPerim,
+    majorRoads,
+    tollDist,
+    marks, timeline, fullPath,
+    bends: countBends(fullPath),
+    convexity: cc.convexity,
+    reflex: cc.reflex,
+    stepCount: steps.length,
+  };
+}
+
+/* ---------------- 形状规整度：实际折线有多接近矩形 ---------------- */
+function shapeFit(path, shape) {
+  if (!path || path.length < 8) return null;
+  const lat0 = path[0].lat;
+  const kx = 111320 * Math.cos(lat0 * Math.PI / 180);
+  const ky = 110540;
+  const stepS = Math.max(1, Math.floor(path.length / 360));
+  const pts = [];
+  for (let i = 0; i < path.length; i += stepS) {
+    pts.push([(path[i].lng - path[0].lng) * kx, (path[i].lat - path[0].lat) * ky]);
+  }
+  if (pts.length < 6) return null;
+
+  // 0.5° 步长扫描最小外接矩形
+  let best = null;
+  for (let deg = 0; deg < 90; deg += 0.5) {
+    const th = deg * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < pts.length; i++) {
+      const u = pts[i][0] * c + pts[i][1] * s;
+      const v = -pts[i][0] * s + pts[i][1] * c;
+      if (u < x0) x0 = u; if (u > x1) x1 = u;
+      if (v < y0) y0 = v; if (v > y1) y1 = v;
+    }
+    const area = (x1 - x0) * (y1 - y0);
+    if (!best || area < best.area) best = { area, c, s, x0, x1, y0, y1, deg };
+  }
+  const w = best.x1 - best.x0, h = best.y1 - best.y0;
+  if (w < 80 || h < 80) return null;
+
+  const longSide = Math.max(w, h), shortSide = Math.min(w, h);
+  const ar = longSide / shortSide;
+
+  // 折线点到外接矩形四边的平均距离 → 越贴边越像矩形
+  let sum = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const u = pts[i][0] * best.c + pts[i][1] * best.s;
+    const v = -pts[i][0] * best.s + pts[i][1] * best.c;
+    const d = Math.min(
+      Math.abs(u - best.x0), Math.abs(best.x1 - u),
+      Math.abs(v - best.y0), Math.abs(best.y1 - v)
+    );
+    sum += d;
+  }
+  const meanEdge = sum / pts.length;
+  const edgeScore = Math.exp(-Math.pow(meanEdge / (0.13 * shortSide + 1), 2));
+
+  const targetAr = shape && shape.kind === 'rect' ? shape.ratio : 1.0;
+  const arScore = Math.exp(-Math.pow(((ar - targetAr) / targetAr) / 0.55, 2));
+
+  return {
+    ar: Math.round(ar * 100) / 100,
+    w: Math.round(w), h: Math.round(h),
+    angle: best.deg,
+    meanEdge: Math.round(meanEdge),
+    edgeScore, arScore,
+    fit: clamp(0.42 * arScore + 0.58 * edgeScore, 0, 1),
+  };
+}
+
+/* ---------------- 评分 ---------------- */
+function scoreOf(m, params, poi, fit, scenic, edges) {
+  const bd = [];
+  const useExpr = sceneOn.expressway;
+  const useMixed = sceneOn.mixed;
+  const idealEdges = edges || 4;
+
+  // 1. 里程贴合 8
+  const dev = Math.abs(m.dist - params.targetKm * 1000) / (params.targetKm * 1000);
+  const s1 = clamp(8 * Math.exp(-Math.pow(dev / 0.17, 2)), 0, 8);
+  bd.push({ label: '里程贴合', v: s1, max: 8, note: fmt1(m.dist / 1000) + 'km' });
+
+  // 2. 时长贴合 6
+  const mins = m.time / 60;
+  let s2;
+  if (mins >= params.minMin && mins <= params.maxMin) s2 = 6;
+  // 斜率取缓一点：高峰期真实路况下 15km 很容易跑 50 分钟，陡斜会让所有候选
+  // 一起掉到 0 分、失去区分度，缓斜仍能分出「谁更省时」
+  else if (mins < params.minMin) s2 = clamp(6 - (params.minMin - mins) * 0.4, 0, 6);
+  else s2 = clamp(6 - (mins - params.maxMin) * 0.4, 0, 6);
+  bd.push({ label: '时长区间', v: s2, max: 6, note: Math.round(mins) + 'min' });
+
+  // 3. 走直线 20（一等指标）—— 「能走直线就走直线」：
+  //    直线度 = 凸包周长 ÷ 实际里程，多出来的里程全是绕路 / 拐弯 / 钻小路造成的；
+  //    再叠加拐角数：多余拐角意味着反复减速、并线、等灯，客户体感就是「绕」。
+  const st = m.straightness || 0;
+  const s3a = clamp(11 * Math.exp(-Math.pow(Math.max(0, 0.78 - st) / 0.13, 2)), 0, 11);
+  const b = m.bends || 0;
+  const extra = Math.max(0, b - idealEdges);
+  const perKm = extra / Math.max(1, m.dist / 1000);
+  const s3b = clamp(9 * Math.exp(-Math.pow(Math.max(0, perKm - 0.3) / 1.0, 2)), 0, 9);
+  bd.push({
+    label: '走直线（少绕路）', v: s3a + s3b, max: 20,
+    note: '直线度 ' + Math.round(st * 100) + '% · ' + b + ' 个拐角',
+  });
+
+  // 4. 凸多边形 12 —— 仍必须是凸的，不能凹进去
+  const cvx = m.convexity == null ? 0 : m.convexity;
+  const s35 = clamp(12 * Math.exp(-Math.pow(Math.max(0, 0.8 - cvx) / 0.2, 2)), 0, 12);
+  bd.push({
+    label: '凸多边形（无凹陷）', v: s35, max: 12,
+    note: cvx > 0 ? '凸度 ' + (cvx * 100).toFixed(0) + '%' + (m.reflex ? ' · 凹角 ' + m.reflex : '') : '未评估',
+  });
+
+  // 5. 大路优先 18（一等指标）—— 「尽量走大路、宽敞路」：
+  //    主干道占比越高越好；钻辅路 / 小区路 / 无名窄路要扣分（窄、乱停、智驾体验差）
+  const art = m.arterialRatio || 0;
+  const sArt = clamp(18 * Math.exp(-Math.pow(Math.max(0, 0.85 - art) / 0.17, 2)), 0, 18);
+  bd.push({
+    label: '大路优先', v: sArt, max: 18,
+    note: '大路 ' + Math.round(art * 100) + '%' +
+      ((m.smallRoadRatio || 0) >= 0.03 ? ' · 窄路 ' + Math.round(m.smallRoadRatio * 100) + '%' : ''),
+  });
+
+  // 6. 环岛 5
+  let s5 = 0;
+  if (sceneOn.roundabout) s5 = m.roundabouts >= 1 ? 5 : 0;
+  else s5 = 2.5;
+  bd.push({ label: '环岛通行', v: s5, max: 5, note: m.roundabouts + ' 处' });
+
+  // 7. 快速路占比 7（理想 20%~40%）
+  let s6 = 0;
+  if (useExpr) {
+    const r = m.expRatio;
+    if (r >= 0.2 && r <= 0.4) s6 = 7;
+    else s6 = clamp(7 - Math.abs(r - 0.3) / 0.3 * 7, 0, 7);
+  } else s6 = 4;
+  bd.push({ label: '快速路占比', v: s6, max: 7, note: Math.round(m.expRatio * 100) + '%' });
+
+  // 8. 人车混杂 6 —— 要「有」但不能「多」：适中最好，太冷清或太挤都扣分
+  let s7 = 0, note7 = '未采样';
+  if (!useMixed) s7 = 3.5;
+  else if (poi === null || poi === undefined) s7 = 3.5;          // 未取到，给中性分
+  else {
+    s7 = clamp(6 * Math.exp(-Math.pow((poi - MIX_IDEAL) / 20, 2)), 0, 6);
+    note7 = poi + ' 处' + (poi < MIX_LOW ? '·偏冷清' : poi > MIX_HIGH ? '·偏拥挤' : '·适中');
+  }
+  bd.push({ label: '人车混杂（适中）', v: s7, max: 6, note: note7 });
+
+  // 9. 城市风景 4 —— 沿途景观 / 公园 / 地标密度
+  let s8 = 0;
+  if (!sceneOn.scenic) s8 = 2.4;
+  else if (scenic === null || scenic === undefined) s8 = 2.4;
+  else s8 = clamp(4 * Math.min(scenic / 12, 1), 0, 4);
+  bd.push({ label: '城市风景', v: s8, max: 4, note: scenic == null ? '未采样' : scenic + ' 处景观' });
+
+  // 10. 智驾动作多样性 6 —— 掉头不再加分：掉头在试驾里既不舒服、又常是
+  //     「途经点摆错位置」的副产物，现在统一归到「通行质感」里当扣分项。
+  let s9 = 0;
+  if (sceneOn.left && m.lefts >= 2) s9 += 3;
+  if (sceneOn.ramp && m.ramps > 0) s9 += 3;
+  bd.push({ label: '智驾动作', v: s9, max: 6, note: '左转' + m.lefts + '·匝道' + m.ramps });
+
+  // 11. 通行质感 8（准入门槛）—— 「这条线汽车真的开得过去吗」
+  //     内部路：小区/园区/地库路，门口有闸机，车进不去 → 一票否决项
+  //     无名路占比：高德没有路名的段，基本都是厂区便道、村道、停车场通道，
+  //       在图上就是「红线拐进一片看着不像马路的地方」，观感最差
+  //     掉头：**零容忍**。掉一次就是扣满，不做「掉几次以内算及格」的折中
+  const resD = m.residentialDist || 0;
+  const unRatio = m.unnamedRatio || 0;
+  const ut = m.uturns || 0;
+  const sRes = clamp(1 - resD / 150, 0, 1) * 4;                              // 0m 满分，≥150m 归零
+  const sUn = clamp(1 - Math.max(0, unRatio - 0.01) / 0.05, 0, 1) * 2.5;     // ≤1% 满分，≥6% 归零
+  const sUt = ut === 0 ? 1.5 : 0;                                            // 零掉头才给分
+  bd.push({
+    label: '通行质感（能开得通）', v: sRes + sUn + sUt, max: 8,
+    note: (resD > 0 ? '内部路 ' + Math.round(resD) + 'm' : '无内部路') +
+      ' · 无名路 ' + Math.round(unRatio * 100) + '% · ' + (ut ? '含掉头 ' + ut + ' 次' : '零掉头'),
+  });
+
+  const total = bd.reduce((a, b) => a + b.v, 0);
+  return { total: Math.round(clamp(total, 0, 100)), breakdown: bd };
+}
+
+/* 可通行门禁：这条线汽车能不能顺畅跑完。
+ * 单独抽出来，是因为它必须排在所有「好看」指标之前 —— 一条又直又宽、
+ * 但钻进别人小区内部路的线，对 4S 店来说是不可用方案，不是「稍差方案」。
+ * 掉头是**零容忍**：一次都不许有。 */
+function driveGateOf(m) {
+  if (!m) return false;
+  return (m.residentialDist || 0) <= 120 &&      // 内部路几乎不能有（吸附抖动容差 120m）
+    (m.unnamedRatio || 0) <= 0.045 &&            // 无名路不超过 4.5%（厂区便道/村道/停车场通道）
+    (m.junkSegs || 0) <= 12 &&                   // 无名碎段不超过 12 段
+    (m.uturns || 0) === 0;                       // 全程零掉头（硬约束）
+}
+
+/* 消除掉头的第一手段：整环反向跑。
+ * 高德在途经点处不允许掉头时，只能换一个方向「绕过去」再进入；把途经点顺序整体反转，
+ * 进入每个途经点的方位就变了，原本要掉头的地方往往直接变成一次正常转弯。
+ * 同时闭环的收尾方向也反过来，门店门口那个「回来时要掉头」的问题常一起消失。
+ * 只在【掉头归零 + 里程仍在容差内】时采纳，否则返回 null。 */
+async function solveNoUturn(cand, target1, tol) {
+  if (!cand.waypoints || cand.waypoints.length < 3) return null;
+  const rev = cand.waypoints.slice().reverse();
+  const r = await driveSearch(state.origin, rev, 40);
+  if (!r) return null;
+  const m = analyze(r);
+  if ((m.uturns || 0) > 0) return null;
+  if (Math.abs(m.dist - target1) / target1 > (tol || 0.25)) return null;
+  return { route: r, metrics: m, waypoints: rev };
+}
+
+/* ---------------- 沿途采样：人车混杂 + 城市风景 ---------------- */
+const MIX_IDEAL = 26;                 // 4 个采样点合计的理想生活类 POI 数（约每点 6~7 处，有烟火气但不拥挤）
+const MIX_LOW = 10, MIX_HIGH = 45;    // 低于此值偏冷清，高于此值偏拥挤
+const MIX_TYPES = '060100|141200|090100|150700|150500|060400';          // 商场/学校/医院/地铁/公交/超市
+const SCENIC_TYPES = '110000|110100|110200|140200|140300';  // 风景名胜/公园/广场/博物馆/展览馆（只算有看点的）
+
+function nearbyCount(center, type, radius) {
+  return new Promise((resolve) => {
+    if (!state.amap.PlaceSearch) { resolve(-1); return; }
+    const ps = new state.amap.PlaceSearch({ pageSize: 25, city: '全国', citylimit: false, type });
+    let fin = false;
+    const t = setTimeout(() => { if (!fin) { fin = true; resolve(-1); } }, 6000);
+    try {
+      ps.searchNearBy('', [center.lng, center.lat], radius, (status, r) => {
+        if (fin) return;
+        fin = true; clearTimeout(t);
+        if (status === 'complete' && r && r.poiList && r.poiList.pois) resolve(r.poiList.pois.length);
+        else resolve(-1);   // -1 = 请求失败，与「确实没有」区分开
+      });
+    } catch (e) { clearTimeout(t); resolve(-1); }
+  });
+}
+
+async function countWithRetry(center, type) {
+  let v = await nearbyCount(center, type, 400);
+  if (v < 0) {
+    await new Promise(r => setTimeout(r, 420));
+    v = await nearbyCount(center, type, 400);
+  }
+  return v;
+}
+
+async function poiProbe(cand) {
+  const path = cand.metrics.fullPath;
+  if (!path || path.length < 4 || !state.amap.PlaceSearch) return null;
+
+  const samples = [0.2, 0.45, 0.7, 0.88].map(f => path[Math.floor(f * (path.length - 1))]);
+  let mixed = 0, scenic = 0, ok = 0;
+
+  for (let i = 0; i < samples.length; i++) {
+    const c = samples[i];
+    const mv = await countWithRetry(c, MIX_TYPES);
+    await new Promise(r => setTimeout(r, 200));
+    const sc = await countWithRetry(c, SCENIC_TYPES);
+    if (mv >= 0 || sc >= 0) {
+      ok++;
+      mixed += Math.max(0, mv);
+      scenic += Math.max(0, sc);
+    }
+    await new Promise(r => setTimeout(r, 200));   // 控制节奏，避免触发 QPS 限制
+  }
+  if (!ok) return null;
+  const f = ok >= 3 ? 4 / ok : 1;   // 有采样点失败时折算成 4 点，保证不同路线可比
+  return { mixed: Math.round(mixed * f), scenic: Math.round(scenic * f), samples: ok };
+}
+
+/* 单条里程自适应：某条候选里程偏离目标时，按比例缩放它的设计周长重算，
+ * 最多两轮逐步收敛（路网对边长的响应不是线性的，一轮往往修不到位）。
+ * budget 是全局搜索预算（对象 {left:n}），避免候选多时算路请求爆炸。 */
+/* ---------------- 主流程 ---------------- */
+/* 两点标定：实际里程 ≈ a + b × 理想周长。同一形状用两个尺度各探一条路做线性拟合，
+ * 把「转角/接缝」的固定开销与随周长增长的绕行分开，之后生成候选时
+ * 直接用 周长 = (目标里程 - a) / b，第一轮里程就能贴住目标。 */
+async function generate() {
+  if (state.generating) return;
+  if (!state.origin) {
+    setStatus('err', '<b>还没设置门店。</b>在第 2 步搜索门店地址，或直接在地图上点一下门店位置。');
+    $('#originInput').focus();
+    return;
+  }
+  if (!state.amap || !state.map) {
+    setStatus('err', '<b>地图还没连上。</b>先在第 1 步填好 Key 与安全密钥，点「启用共享地图」。');
+    return;
+  }
+
+  state.generating = true;
+  const genBtn = $('#genBtn');
+  genBtn.disabled = true;
+  genBtn.innerHTML = '<span class="spinner"></span>正在算路…';
+  $('#progress').classList.add('show');
+  setProgress(0, '准备候选方案', '');
+  $('#detail').classList.remove('show');
+
+  const params = {
+    targetKm: num($('#targetKm').value) || 15,
+    minMin: num($('#minMin').value) || 30,
+    maxMin: num($('#maxMin').value) || 40,
+    shape: state.shape || 'auto',
+    k: 1.3,
+    anchors: false,
+  };
+  saveCfg({ targetKm: params.targetKm, minMin: params.minMin, maxMin: params.maxMin, shape: params.shape });
+
+  const target1 = params.targetKm * 1000;
+  state.seed = Math.floor(Math.random() * 360);
+  state.poiCache.clear();
+  let tried = 0;
+
+  // 阶段 0：探针算路 —— 顺便识别本地路网主方向，让四边形的边顺着街道走
+  const probeShape = SHAPES[0];
+  const probe = buildPlan(state.origin, params, state.seed, 1, [probeShape])[0];
+  setProgress(3, '探针算路', probe.name + ' · 标定路网方向与里程系数');
+  tried++;
+  const probeRoute = await solveRoute(probe, true);
+  params.baseRot = 0;
+  if (probeRoute) {
+    const g = gridRotation(probeRoute);
+    const norm = (g + 45) % 90 - 45;                    // 归一到 -45~45
+    const rot = Math.abs(norm) < 6 ? 0 : Math.round(norm);
+    params.baseRot = rot;
+    if (probe.shape && probe.shape.p > 500) {
+      params.k = clamp(num(probeRoute.distance) / probe.shape.p, 1.0, 1.9);
+    }
+    setProgress(4, '路网对齐',
+      '路网主方向 ' + (rot === 0 ? '正南北/正东西' : rot + '°') + ' · 里程系数 ' + params.k.toFixed(2));
+  }
+
+  // 阶段 0.5：两点标定 —— 单点比值靠不住。
+  // 真实里程 ≈ 固定开销 a（每个拐角进出主路的绕行）+ b × 设计周长。
+  // 只探一条时只能得到 dist/周长 这一个数，它把固定的绕行开销摊进了斜率里，
+  // 系数会系统性偏大（实测出现过 2.5）。然后 周长 = 目标/2.5 = 6km，
+  // 目标 15km 却只跑出 8.8km。再补一条大尺度探针做二元一次拟合，才能把 a 和 b 分开。
+  if (probeRoute && probe.shape && probe.shape.p > 500) {
+    const p1 = probe.shape.p, d1 = num(probeRoute.distance);
+    const probe2 = buildPlan(state.origin, params, state.seed + 3, 1.45, [probeShape])[0];
+    setProgress(5, '两点标定', '第二条探针 · 拉开周长以分离「固定绕行」与「周长系数」');
+    tried++;
+    const r2 = await solveRoute(probe2, 40);
+    if (r2 && probe2.shape && probe2.shape.p > p1 + 300) {
+      const p2 = probe2.shape.p, d2 = num(r2.distance);
+      if (d2 > d1 + 300) {
+        const bb = (d2 - d1) / (p2 - p1);
+        const aa = d1 - bb * p1;
+        const perimCheck = (target1 - aa) / bb;
+        // 拟合结果必须落在合理区间，否则退回单点系数（避免把 15km 又算成 5km）
+        if (bb >= 0.9 && bb <= 2.8 && aa >= -1500 && aa <= 5000 &&
+          perimCheck >= 1800 && perimCheck <= 40000) {
+          params.calib = { rect: { a: aa, b: bb } };
+          state.lastCalib = { p1, d1, p2, d2, a: Math.round(aa), b: +bb.toFixed(2), perim: Math.round(perimCheck) };
+        }
+      }
+    }
+    await new Promise(r => setTimeout(r, 120));
+  }
+  state.lastParams = params;                            // 排障用：记录本轮标定值
+  const ok = [];
+
+  // 阶段一：网格搜索 —— 形状 × 尺度 × 朝向 一次铺开算完，再按评分挑。
+  // （此前试过「按当前里程反复缩放逼近」，但真实路网一换尺度就整条换路，
+  //   反复微调会在 12km / 19km 之间来回跳；一次铺开网格反而稳定、可解释。）
+  const grid = [];
+  SHAPES.forEach(sp => {
+    [0.84, 1.0, 1.20].forEach(sc => grid.push({ sp, sc, rot: 0 }));
+    grid.push({ sp, sc: 1.0, rot: 90 });                 // 再试一个横置方向
+  });
+  for (let i = 0; i < grid.length; i++) {
+    const g0 = grid[i];
+    const sp = g0.rot ? Object.assign({}, g0.sp, { rot: g0.rot }) : g0.sp;
+    const p = buildPlan(state.origin, params, state.seed + i * 7, g0.sc, [sp])[0];
+    p.id = 'g' + i + '-' + p.id;
+    if (g0.rot) p.name = p.name + ' · 横置';
+    setProgress(6 + Math.round((i / grid.length) * 52), '算路 ' + (i + 1) + '/' + grid.length, p.name);
+    tried++;
+    const route = await solveRoute(p, 40);
+    if (route) {
+      p.route = route;
+      p.metrics = analyze(route);
+      p.fit = shapeFit(p.metrics.fullPath, p.shape);
+      p.scoreParts = scoreOf(p.metrics, params, null, p.fit, null, p.shape.edges);
+      if (p.metrics.dist > 800) ok.push(p);
+    }
+    await new Promise(r => setTimeout(r, 110));
+  }
+
+  // 阶段 1.5：里程校准 —— 取「里程最贴近目标」的那条，按它自己的真实系数
+  // （目标 ÷ 当前里程）换算缩放，再补 3 个尺度。只补一轮，避免来回震荡。
+  if (ok.length) {
+    const best0 = ok.slice().sort((a, b) =>
+      Math.abs(a.metrics.dist - target1) - Math.abs(b.metrics.dist - target1))[0];
+    const dev = best0.metrics.dist / target1;
+    state.lastFitLog = { bestDist: Math.round(best0.metrics.dist), dev: +dev.toFixed(3), tries: [] };
+    if (best0.pattern && Math.abs(dev - 1) > 0.10) {
+      const base = (best0.scaleUsed || 1) / dev;
+      for (let i = 0; i < 3; i++) {
+        const sc = clamp(base * [0.96, 1.0, 1.05][i], 0.3, 2.8);
+        const p = buildPlan(state.origin, params, state.seed + 401 + i * 9, sc, [best0.pattern])[0];
+        p.id = 'fit' + i + '-' + p.id;
+        p.name = p.name + ' · 校准×' + sc.toFixed(2);
+        setProgress(60 + i * 4, '里程校准 ' + (i + 1) + '/3',
+          p.name + ' · 目标 ' + params.targetKm + 'km · 当前 ' + fmt1(best0.metrics.dist / 1000) + 'km');
+        tried++;
+        const route = await solveRoute(p, 40);
+        if (route) {
+          p.route = route;
+          p.metrics = analyze(route);
+          p.fit = shapeFit(p.metrics.fullPath, p.shape);
+          p.scoreParts = scoreOf(p.metrics, params, null, p.fit, null, p.shape.edges);
+          if (p.metrics.dist > 800) ok.push(p);
+          state.lastFitLog.tries.push({ sc: +sc.toFixed(2), dist: Math.round(p.metrics.dist), shrunk: p.shrunk || 0 });
+        } else {
+          state.lastFitLog.tries.push({ sc: +sc.toFixed(2), dist: null, err: state.lastDriveError });
+        }
+        await new Promise(r => setTimeout(r, 110));
+      }
+    }
+  }
+
+  // 阶段 1.6：角度微调 —— 矩形的边要正好压在街道上，差 4° 就会斜切出锯齿和凹口。
+  // 取当前最好的一条，把整体朝向转 ±4°/±9° 各算一次，做一次局部搜索。
+  if (ok.length) {
+    const bestA = ok.slice().sort((a, b) => (b.scoreParts.total - a.scoreParts.total))[0];
+    if (bestA && bestA.pattern) {
+      const sc0 = bestA.scaleUsed || 1;
+      const deltas = [-9, -4, 4, 9];
+      for (let i = 0; i < deltas.length; i++) {
+        const d = deltas[i];
+        const pj = Object.assign({}, params, {
+          baseRot: (((params.baseRot || 0) + d) % 360 + 360) % 360,
+        });
+        const p = buildPlan(state.origin, pj, state.seed + 700 + i * 5, sc0, [bestA.pattern])[0];
+        p.id = 'rot' + d + '-' + p.id;
+        p.name = p.name + ' · 偏转' + (d > 0 ? '+' : '') + d + '°';
+        setProgress(66 + i * 3, '角度微调 ' + (i + 1) + '/' + deltas.length, p.name);
+        tried++;
+        const route = await solveRoute(p, 40);
+        if (route) {
+          p.route = route;
+          p.metrics = analyze(route);
+          p.fit = shapeFit(p.metrics.fullPath, p.shape);
+          p.scoreParts = scoreOf(p.metrics, params, null, p.fit, null, p.shape.edges);
+          if (p.metrics.dist > 800) ok.push(p);
+        }
+        await new Promise(r => setTimeout(r, 110));
+      }
+    }
+  }
+
+  // 候选池整理：去重后按「可通行 → 里程 → 凸 → 分数」统一排序取前 5。
+  // 以前这里用另一套 goodOne 条件先筛一遍再补，结果会先把「里程最贴目标、只是凸度
+  // 差 0.01」的那条丢掉（实测：网格里明明有 14.66km / 偏差 2% 的方案，用户只看到
+  // 11.58km 的）。筛选口径必须和最终排名同一套，否则好方案会在半路消失。
+  const devOf = p => Math.abs(p.metrics.dist - target1) / target1;
+  const byScore = (a, b) => (b.scoreParts.total - a.scoreParts.total) ||
+    ((b.metrics.convexity || 0) - (a.metrics.convexity || 0));
+
+  // 零掉头（第一道）：含掉头的方案不进候选池。先给评分最高的几条做一次「整环反向重算」，
+  // 能救回来就救；救不回来整条丢掉 —— 掉头是硬约束，不做「掉几次以内算及格」的折中。
+  const utTry = ok.filter(p => (p.metrics.uturns || 0) > 0).sort(byScore).slice(0, 4);
+  for (let i = 0; i < utTry.length; i++) {
+    const p = utTry[i];
+    setProgress(70 + i, '消除掉头 ' + (i + 1) + '/' + utTry.length, p.name + ' · 整环反向重算');
+    const fix = await solveNoUturn(p, target1, 0.25);
+    if (fix) {
+      p.route = fix.route;
+      p.metrics = fix.metrics;
+      p.waypoints = fix.waypoints;
+      p.ideal = [{ lng: state.origin.lng, lat: state.origin.lat }]
+        .concat(fix.waypoints, [{ lng: state.origin.lng, lat: state.origin.lat }]);
+      p.fit = shapeFit(p.metrics.fullPath, p.shape);
+      p.scoreParts = scoreOf(p.metrics, params, null, p.fit, null, p.shape.edges);
+      p.revFixed = true;
+    }
+    await new Promise(r => setTimeout(r, 150));
+  }
+
+  // 里程偏离 >45% 或凸度 <0.3（已经不能叫凸多边形了，图上就是个怪形状）直接不展示；
+  // 剩下的不足 3 条时，按同一套排名取前 3，而不是把烂方案又捞回来。
+  const pooled = ok.filter(p => devOf(p) <= 0.45 && (p.metrics.convexity || 0) >= 0.3 &&
+    (p.metrics.uturns || 0) === 0);
+  const base0 = pooled.length ? pooled : ok.slice();
+  // 去重：角度微扫 / 缩放经常算出几乎同一条线，同一条路换个名字重复出现没有意义
+  const base = [];
+  base0.slice().sort(byScore).forEach(p => {
+    const dup = base.some(q =>
+      Math.abs(q.metrics.dist - p.metrics.dist) < 300 &&
+      (q.metrics.bends || 0) === (p.metrics.bends || 0) &&
+      Math.abs((q.metrics.straightness || 0) - (p.metrics.straightness || 0)) < 0.015);
+    if (!dup) base.push(p);
+  });
+
+  // 统一门禁 + 排序（后面阶段四/五还会复用它，口径只此一处）
+  const devBucket = p => {
+    const d = Math.abs(p.metrics.dist - target1) / target1;
+    return d <= 0.15 ? 2 : d <= 0.25 ? 1 : 0;
+  };
+  const setGates = p => {
+    p.driveGate = driveGateOf(p.metrics);
+    p.cvxGate = (p.metrics.convexity || 0) >= 0.72 && (p.metrics.reflex || 0) <= 22;
+    p.qualityGate =
+      Math.abs(p.metrics.dist - target1) / target1 <= 0.22 &&
+      (p.metrics.convexity || 0) >= 0.55 &&
+      (p.metrics.straightness || 0) >= 0.62 &&
+      (p.metrics.arterialRatio || 0) >= 0.65 &&
+      p.driveGate;
+    return p;
+  };
+  const rankCmp = (a, b) =>
+    ((b.driveGate ? 1 : 0) - (a.driveGate ? 1 : 0)) ||     // 先保证「开得过去」
+    ((b.qualityGate ? 1 : 0) - (a.qualityGate ? 1 : 0)) ||
+    (devBucket(b) - devBucket(a)) ||
+    ((b.cvxGate ? 1 : 0) - (a.cvxGate ? 1 : 0)) ||
+    (b.scoreParts.total - a.scoreParts.total) ||
+    ((b.metrics.straightness || 0) - (a.metrics.straightness || 0)) ||
+    ((b.metrics.arterialRatio || 0) - (a.metrics.arterialRatio || 0)) ||
+    ((a.metrics.bends || 0) - (b.metrics.bends || 0));
+
+  base.forEach(setGates);
+  base.sort(rankCmp);
+  base.length = Math.min(5, base.length);
+  if (base.length) {
+    ok.length = 0;
+    base.forEach(p => ok.push(p));
+  }
+
+  if (!ok.length) {
+    setProgress(100, '没有可用方案', '');
+    genBtn.disabled = false;
+    genBtn.textContent = '生成候选路线';
+    state.generating = false;
+    $('#candList').innerHTML = '<div class="empty">没有算出有效闭环路线。<br>试试把门店位置往主干道一侧微调，或放宽时长区间。</div>';
+    return;
+  }
+
+  // 阶段 1.7：凹口定向修复 —— 只动「造成凹口的那个途经点」，把凹进去的那条死结解开。
+  // 全局等比例收缩（旧做法）会把整个环压小，改用定位到凹口的方式更精准。
+  const rankCmp0 = (a, b) =>
+    (b.scoreParts.total - a.scoreParts.total) ||
+    ((b.metrics.convexity || 0) - (a.metrics.convexity || 0)) ||
+    ((a.metrics.bends || 0) - (b.metrics.bends || 0));
+  const weak = ok.filter(p => (p.metrics.convexity || 0) < 0.88)
+    .sort(rankCmp0).slice(0, 3);
+  for (const c of weak) {
+    const hooks = sharpReversals(c.metrics.fullPath, 1);
+    const dents = reflexHotspots(c.metrics.fullPath, 1);
+    setProgress(75, '凹口修复', c.name +
+      (hooks.length ? ' · 掉头钩 ' + hooks[0].sharp + '°' : dents.length ? ' · 凹角 ' + dents[0].sharp + '°' : ''));
+    const before = { route: c.route, metrics: c.metrics, fit: c.fit, scoreParts: c.scoreParts, ideal: c.ideal };
+    const after = await repairConcave(c, params, 2);
+    // 修复后的里程必须仍然贴近目标，否则宁可保留原方案（修凹不能把 15km 修成 9km）；
+    // 也不能为了修凹反而把掉头引进来了 —— 凸度可以稍差，掉头一次都不能有。
+    const distFine = Math.abs(after.metrics.dist - target1) / target1 <= 0.22;
+    if (after.metrics.convexity > (before.metrics.convexity || 0) + 0.015 && distFine &&
+      (after.metrics.uturns || 0) === 0) {
+      c.route = after.route;
+      c.metrics = after.metrics;
+      c.fit = shapeFit(c.metrics.fullPath, c.shape);
+      c.scoreParts = scoreOf(c.metrics, params, null, c.fit, null, c.shape.edges);
+      c.repairNote = c.repairNote || '已修凹口';
+    } else {
+      Object.assign(c, before);
+    }
+    await new Promise(r => setTimeout(r, 180));
+  }
+
+  // 阶段二：粗排后对前 4 名做「贴路重算 + 场景采样」
+  ok.forEach(setGates);
+  ok.sort(rankCmp);
+  const topN = ok.slice(0, 4);
+  for (let i = 0; i < topN.length; i++) {
+    const c = topN[i];
+    setProgress(78 + Math.round((i / topN.length) * 22), '贴路优化 ' + (i + 1) + '/' + topN.length,
+      c.name + ' · 途经点吸附到路面并重算');
+
+    // 把途经点挪到路上再算一次，去掉因顶点悬在地块里产生的多余拐角
+    const w0 = c.waypoints.map(w => ({ lng: w.lng, lat: w.lat }));
+    const ideal0 = c.ideal;
+    const m0 = c.metrics, f0 = c.fit, sp0 = c.scoreParts;
+    const r2 = await solveRoute(c, true);
+    if (r2) {
+      const m2 = analyze(r2);
+      const f2 = shapeFit(m2.fullPath, c.shape);
+      const sp2 = scoreOf(m2, params, null, f2, null, c.shape.edges);
+      const dFine = Math.abs(m2.dist - target1) / target1 <= 0.22;
+      if (sp2.total >= sp0.total - 3 && dFine && (m2.uturns || 0) === 0) {
+        c.route = r2; c.metrics = m2; c.fit = f2; c.scoreParts = sp2;
+      } else {
+        c.waypoints = w0; c.ideal = ideal0; c.metrics = m0; c.fit = f0; c.scoreParts = sp0;
+      }
+    }
+
+    // 内部路修复：高德路网里连小区内部路都有，种子顶点一旦落进小区，算出来就会
+    // 「进小区 → 掉头 → 再出来」。把途经点整体朝门店收 15% 再算一次，让四边形缩回
+    // 公共路网；只有内部路明显减少、且里程仍贴目标时才采纳。
+    if ((c.metrics.residentialDist || 0) > 120) {
+      const res0 = c.metrics.residentialDist;
+      const back = c.waypoints.map(w => ({
+        lng: state.origin.lng + (w.lng - state.origin.lng) * 0.85,
+        lat: state.origin.lat + (w.lat - state.origin.lat) * 0.85,
+      }));
+      const r3 = await driveSearch(state.origin, back, 32);
+      if (r3) {
+        const m3 = analyze(r3);
+        if (m3.residentialDist < res0 - 60 &&
+          Math.abs(m3.dist - target1) / target1 <= 0.22 &&
+          (m3.uturns || 0) === 0) {
+          c.waypoints = back;
+          c.ideal = [{ lng: state.origin.lng, lat: state.origin.lat }]
+            .concat(back, [{ lng: state.origin.lng, lat: state.origin.lat }]);
+          c.route = r3;
+          c.metrics = m3;
+          c.fit = shapeFit(m3.fullPath, c.shape);
+          c.scoreParts = scoreOf(m3, params, null, c.fit, null, c.shape.edges);
+          c.resRepair = true;
+        }
+      }
+      await new Promise(r => setTimeout(r, 180));
+    }
+
+    const pb = await poiProbe(c);
+    c.poi = pb ? pb.mixed : null;
+    c.scenic = pb ? pb.scenic : null;
+  }
+
+  // 阶段四：途经点改为「实际路线凸包顶点」—— 保证每个途经点都压在红线边界上，
+  // 不会浮在多边形内部；分数按最终途经点数（拐角目标）重算一次
+  ok.forEach(c => {
+    attachWaypoints(c);
+    c.scoreParts = scoreOf(c.metrics, params, c.poi, c.fit, c.scenic, c.shape ? c.shape.edges : 4);
+    c.score = c.scoreParts.total;
+    c.breakdown = c.scoreParts.breakdown;
+    setGates(c);
+  });
+
+  // 阶段五：正式排名（同分时优先途经点少、拐角少）
+  ok.sort(rankCmp);
+
+  // 零掉头（最后一道闸）：前面几轮修复（修凹口、贴路重算、内部路收缩）都可能把掉头
+  // 重新引进来，所以出列表前再筛一次。含掉头的方案直接不给用户看 —— 宁可少一条候选，
+  // 也不能让销售拿着一条要原地掉头的线去带客。
+  const utBad = ok.filter(x => (x.metrics.uturns || 0) > 0);
+  const zeroUt = ok.filter(x => (x.metrics.uturns || 0) === 0);
+  if (zeroUt.length) {
+    ok.length = 0;
+    zeroUt.forEach(x => ok.push(x));
+  }
+
+  state.candidates = ok;
+  state.selectedId = ok[0].id;
+
+  // 一条「可通行」的都没有时，必须明说，不能让用户以为拿到了能用的线
+  const usable = ok.filter(x => x.driveGate).length;
+  if (!usable) {
+    const allUt = ok.length > 0 && ok.every(x => (x.metrics.uturns || 0) > 0);
+    setStatus('warn', '<b>这一轮没有完全通畅的方案。</b>' + (allUt
+      ? '所有候选都绕不开掉头 —— 门店周边大概有长段中央隔离带、单行道或封闭小区，一圈下来必须掉一次头。' +
+        '把门店位置往路口一侧微调，或换一组种子重新生成。'
+      : '所有候选都含有掉头 / 无名碎段 / 小区内部路，建议再点一次「重新生成」' +
+        '（路网对形状敏感，换一组种子常能绕开）。'));
+  } else if (utBad.length) {
+    setStatus('ok', '本轮 ' + (ok.length + utBad.length) + ' 条方案中 <b>' + ok.length +
+      ' 条全程无掉头</b>；另外 ' + utBad.length + ' 条因含掉头已自动剔除。');
+  } else if (usable < ok.length) {
+    setStatus('ok', '本轮 ' + ok.length + ' 条候选中，<b>' + usable + ' 条汽车可顺畅通行</b>；' +
+      '带「⚠ 有车进不去的路」标记的仅作参考。');
+  }
+
+  setProgress(100, '完成 · 共 ' + ok.length + ' 条候选' + (tried > ok.length ? '（' + (tried - ok.length) + ' 条未算出）' : ''), '');
+  genBtn.disabled = false;
+  genBtn.textContent = '重新生成';
+
+  renderCandList();
+  selectCandidate(ok[0].id, true);
+
+  setTimeout(() => { $('#progress').classList.remove('show'); setProgress(0, '', ''); }, 1600);
+  state.generating = false;
+}
+
+function setProgress(pct, left, right) {
+  $('#barFill').style.width = clamp(pct, 0, 100) + '%';
+  if (left !== undefined) $('#ptxtLeft').textContent = left;
+  if (right !== undefined) $('#ptxtRight').textContent = right;
+}
+
+/* ---------------- 渲染候选列表 ---------------- */
+function renderCandList() {
+  const wrap = $('#candList');
+  if (!state.candidates.length) {
+    wrap.innerHTML = '<div class="empty">填好门店与目标后<br>点击「生成候选路线」</div>';
+    return;
+  }
+  wrap.innerHTML = state.candidates.map((c, i) => {
+    const m = c.metrics;
+    const sh = c.shape || {};
+    const arTxt = c.fit ? c.fit.ar.toFixed(1) + ':1' : '—';
+    const mixOk = c.poi != null && c.poi >= MIX_LOW && c.poi <= MIX_HIGH;
+    const mixTxt = c.poi == null ? '—' : (c.poi + (c.poi > MIX_HIGH ? ' 偏挤' : c.poi < MIX_LOW ? ' 偏空' : ''));
+    const tags = [
+      `<span class="tag ${c.driveGate ? 'ok' : 'bad'}">${c.driveGate ? '✓ 汽车可通行' : '⚠ 有车进不去的路'}</span>`,
+      (m.residentialDist || 0) > 0
+        ? `<span class="tag bad">内部路 ${Math.round(m.residentialDist)}m</span>` : '',
+      (m.unnamedRatio || 0) > 0.02
+        ? `<span class="tag ${(m.unnamedRatio || 0) > 0.045 ? 'warn' : 'no'}">无名路 ${Math.round((m.unnamedRatio || 0) * 100)}%</span>` : '',
+      (m.junkSegs || 0) > 4
+        ? `<span class="tag warn">碎段 ${m.junkSegs}</span>` : '',
+      `<span class="tag ${(m.straightness || 0) >= 0.72 ? 'ok' : 'no'}">直线 ${Math.round((m.straightness || 0) * 100)}%</span>`,
+      `<span class="tag ${(m.arterialRatio || 0) >= 0.65 ? 'ok' : 'no'}">大路 ${Math.round((m.arterialRatio || 0) * 100)}%</span>`,
+      `<span class="tag ${c.cvxGate ? 'ok' : 'no'}">${c.cvxGate ? '凸多边形' : '偏凹·备选'} ${Math.round((m.convexity || 0) * 100)}%</span>`,
+      `<span class="tag shape">途经点 ${c.waypoints ? c.waypoints.length : 0} 个 · 在红线上</span>`,
+      `<span class="tag">拐角 ${m.bends || 0} 个</span>`,
+      `<span class="tag ${mixOk ? 'ok' : 'no'}">混杂 ${mixTxt}</span>`,
+      `<span class="tag ${(c.scenic || 0) >= 4 ? 'ok' : 'no'}">风景 ${c.scenic == null ? '—' : c.scenic}</span>`,
+      `<span class="tag ${m.roundabouts > 0 ? 'ok' : 'no'}">环岛 ${m.roundabouts}</span>`,
+      `<span class="tag ${m.expRatio >= 0.15 ? 'ok' : 'no'}">快速路 ${Math.round(m.expRatio * 100)}%</span>`,
+      m.uturns > 0
+        ? `<span class="tag bad">含掉头 ${m.uturns} 次</span>`
+        : `<span class="tag ok">零掉头</span>`,
+      m.ramps > 0 ? `<span class="tag key">匝道 ${m.ramps}</span>` : '',
+    ].filter(Boolean).join('');
+
+    return `<div class="cand${c.id === state.selectedId ? ' active' : ''}" data-id="${c.id}">
+      <div class="top">
+        <span class="rank">${i + 1}</span>
+        <span class="name">${c.name}</span>
+        <span class="score">${c.score}<small>分</small></span>
+      </div>
+      <div class="meta">
+        <span>${fmt1(m.dist / 1000)} km</span>
+        <span>${Math.round(m.time / 60)} 分钟</span>
+        <span>${m.stepCount} 段</span>
+      </div>
+      <div class="tags">${tags}</div>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('.cand').forEach(el => {
+    el.addEventListener('click', () => selectCandidate(el.dataset.id, false));
+  });
+  $('#genBtn').disabled = false;
+}
+
+/* ---------------- 地图绘制 ---------------- */
+function clearOverlays() {
+  if (state.map && state.overlays.length) {
+    state.map.remove(state.overlays);
+    state.overlays = [];
+  }
+}
+
+function selectCandidate(id, fit) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c) return;
+  state.selectedId = id;
+  $$('.cand').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  drawRoutes(c);
+  renderDetail(c);
+  if (fit && state.map) {
+    setTimeout(() => { state.map.setFitView(state.overlays, false, [70, 70, 70, 70]); }, 80);
+  }
+}
+
+function drawRoutes(selected) {
+  if (!state.map) return;
+  clearOverlays();
+  const AMap = state.amap;
+  const draw = [];
+
+  // 凸包轮廓（紫色虚线）：这条环线的凸多边形包络，途经点就取在它的顶点上
+  const outline = selected.hull && selected.hull.length > 2 ? selected.hull : null;
+  if (outline) {
+    draw.push(new AMap.Polygon({
+      path: outline.map(p => [p.lng, p.lat]),
+      strokeColor: '#7c3aed',
+      strokeWeight: 2,
+      strokeOpacity: 0.9,
+      strokeStyle: 'dashed',
+      strokeDasharray: [9, 7],
+      fillColor: '#7c3aed',
+      fillOpacity: 0.04,
+      zIndex: 35,
+    }));
+  }
+
+  // 其他候选（淡灰）
+  state.candidates.forEach(c => {
+    if (c.id === selected.id) return;
+    if (!c.metrics.fullPath || c.metrics.fullPath.length < 2) return;
+    draw.push(new AMap.Polyline({
+      path: c.metrics.fullPath.map(p => [p.lng, p.lat]),
+      strokeColor: '#c3c9d3',
+      strokeWeight: 4,
+      strokeOpacity: 0.75,
+      lineJoin: 'round',
+      lineCap: 'round',
+      zIndex: 40,
+    }));
+  });
+
+  // 快速路段（蓝色高亮，垫在主线下面）
+  selected.metrics.timeline.forEach(st => {
+    if (!st.isExp) return;
+    const seg = st.path && st.path.length > 1 ? st.path : [];
+    if (!seg.length) return;
+    draw.push(new AMap.Polyline({
+      path: seg.map(p => [p.lng, p.lat]),
+      strokeColor: '#1f6feb',
+      strokeWeight: 7,
+      strokeOpacity: 0.9,
+      lineJoin: 'round',
+      zIndex: 45,
+    }));
+  });
+
+  // 主线
+  if (selected.metrics.fullPath.length > 1) {
+    draw.push(new AMap.Polyline({
+      path: selected.metrics.fullPath.map(p => [p.lng, p.lat]),
+      strokeColor: '#cf0a2c',
+      strokeWeight: 5,
+      strokeOpacity: 1,
+      lineJoin: 'round',
+      lineCap: 'round',
+      zIndex: 50,
+      showDir: true,
+    }));
+  }
+
+  // 门店
+  draw.push(new AMap.Marker({
+    position: [state.origin.lng, state.origin.lat],
+    content: '<div style="width:18px;height:18px;border-radius:50%;background:#cf0a2c;border:3px solid #fff;box-shadow:0 1px 7px rgba(0,0,0,.4)"></div>',
+    offset: new AMap.Pixel(-9, -9),
+    zIndex: 120,
+    title: state.origin.name,
+  }));
+
+  // 途经点（已吸附到实际路线，必然落在路面上）：拐点编号，贴线点为小圆点
+  const flags = selected.cornerFlags || selected.waypoints.map(() => true);
+  let ci = 0;
+  selected.waypoints.forEach((w, i) => {
+    const isCorner = flags[i] !== false;
+    if (isCorner) ci++;
+    draw.push(new AMap.Marker({
+      position: [w.lng, w.lat],
+      content: isCorner
+        ? `<div style="width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #cf0a2c;color:#cf0a2c;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)">${ci}</div>`
+        : `<div style="width:7px;height:7px;border-radius:50%;background:#cf0a2c;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>`,
+      offset: new AMap.Pixel(isCorner ? -8 : -3.5, isCorner ? -8 : -3.5),
+      zIndex: isCorner ? 115 : 112,
+      title: (isCorner ? '途经点 ' + ci : '贴线点') + ' · 位于红线上',
+    }));
+  });
+
+  // 关键考核点
+  const keyMarks = selected.metrics.marks.filter(mk => mk.type === '环岛' || mk.type === '掉头' || mk.type === '匝道');
+  let n = 0;
+  keyMarks.slice(0, 8).forEach(mk => {
+    const pt = pointAtDistance(selected.metrics, mk.dist);
+    if (!pt) return;
+    n++;
+    const color = mk.type === '环岛' ? '#7c3aed' : (mk.type === '掉头' ? '#d97706' : '#0891b2');
+    draw.push(new AMap.Marker({
+      position: [pt.lng, pt.lat],
+      content: `<div style="display:flex;align-items:center;gap:3px;transform:translate(-50%,-120%)">
+        <span style="background:${color};color:#fff;font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.25)">${mk.type} ${n}</span>
+      </div>`,
+      offset: new AMap.Pixel(0, 0),
+      zIndex: 130,
+    }));
+  });
+
+  state.map.add(draw);
+  state.overlays = draw;
+}
+
+function pointAtDistance(metrics, targetDist) {
+  const path = metrics.fullPath;
+  if (!path || path.length === 0) return null;
+  if (metrics.dist <= 0) return path[0];
+  const idx = clamp(Math.floor(targetDist / metrics.dist * path.length), 0, path.length - 1);
+  return path[idx];
+}
+
+/* ---------------- 详情面板 ---------------- */
+function renderDetail(c) {
+  const m = c.metrics;
+  const box = $('#detail');
+  const mins = Math.round(m.time / 60);
+  const poiTxt = c.poi == null ? '未采样' : c.poi + ' 处';
+
+  const bars = c.breakdown.map(b => {
+    const ratio = b.max > 0 ? b.v / b.max : 0;
+    const cls = ratio >= 0.85 ? 'full' : (ratio <= 0.02 ? 'zero' : '');
+    return `<div class="sbar ${cls}">
+      <div class="hd"><span class="lb">${b.label}</span><span class="vl">${b.note}</span></div>
+      <span class="tr"><i style="width:${Math.round(ratio * 100)}%"></i></span>
+    </div>`;
+  }).join('');
+
+  const sh = c.shape || {};
+  const fit = c.fit;
+  const mixVerdict = c.poi == null ? '未采样'
+    : c.poi < MIX_LOW ? '偏冷清' : c.poi > MIX_HIGH ? '偏拥挤' : '适中';
+  const checks = [
+    {
+      on: driveGateOf(m),
+      nm: '汽车真的开得通',
+      vv: ((m.residentialDist || 0) > 0
+        ? '内部路 ' + (m.residentialRoads && m.residentialRoads.length
+          ? m.residentialRoads.map(r => r.name + ' ' + r.dist + 'm').join('、')
+          : Math.round(m.residentialDist) + 'm')
+        : '无小区/园区内部路') +
+        ' · 无名路 ' + Math.round((m.unnamedRatio || 0) * 100) + '%' +
+        ' · 碎段 ' + (m.junkSegs || 0) + ' · ' + ((m.uturns || 0) ? '含掉头 ' + m.uturns + ' 次' : '零掉头'),
+    },
+    {
+      on: (m.uturns || 0) === 0,
+      nm: '全程不掉头',
+      vv: (m.uturns || 0) === 0 ? '0 次（硬性要求）' : '含 ' + m.uturns + ' 次 · 不符合要求',
+    },
+    {
+      on: (m.straightness || 0) >= 0.72,
+      nm: '走直线（少绕路）',
+      vv: '直线度 ' + Math.round((m.straightness || 0) * 100) + '% · ' + m.bends + ' 个拐角',
+    },
+    {
+      on: (m.arterialRatio || 0) >= 0.65,
+      nm: '大路 / 宽敞路为主',
+      vv: '大路 ' + Math.round((m.arterialRatio || 0) * 100) + '%' +
+        ((m.smallRoadRatio || 0) >= 0.05 ? ' · 窄路 ' + Math.round(m.smallRoadRatio * 100) + '%' : ''),
+    },
+    {
+      on: (m.convexity || 0) >= 0.85 && (m.reflex || 0) <= 3,
+      nm: '凸多边形（无凹陷）',
+      vv: '凸度 ' + Math.round((m.convexity || 0) * 100) + '%' + (m.reflex ? ' · 凹角 ' + m.reflex : ''),
+    },
+    {
+      on: !!c.wpOnPath,
+      nm: '途经点落在红线边界上',
+      vv: (c.waypoints ? c.waypoints.length : 0) + ' 个 · 取凸包顶点（不在多边形内）',
+    },
+    {
+      on: !!fit,
+      nm: '环线形态',
+      vv: fit ? (fit.w / 1000).toFixed(1) + '×' + (fit.h / 1000).toFixed(1) + ' km · 长宽 ' + fit.ar.toFixed(1) + ':1' : '—'
+    },
+    { on: m.bends <= (c.waypoints ? c.waypoints.length : 4) + 8, nm: '最少拐角', vv: m.bends + ' 个拐角' },
+    { on: m.roundabouts > 0, nm: '环岛通行', vv: m.roundabouts + ' 处' },
+    { on: m.expRatio >= 0.15, nm: '快速路 / 高架', vv: Math.round(m.expRatio * 100) + '% 里程' },
+    { on: c.poi != null && c.poi >= MIX_LOW && c.poi <= MIX_HIGH, nm: '人车混杂（适中）', vv: poiTxt + ' · ' + mixVerdict },
+    { on: (c.scenic || 0) >= 4, nm: '城市风景 / 公园地标', vv: c.scenic == null ? '未采样' : c.scenic + ' 处' },
+    { on: m.lefts >= 2, nm: '无保护左转', vv: m.lefts + ' 次' },
+    { on: m.ramps > 0, nm: '匝道汇入 / 驶出', vv: m.ramps + ' 次' },
+    { on: m.tollDist > 0, nm: '收费 / 高速段', vv: fmt1(m.tollDist / 1000) + ' km' },
+    { on: true, nm: '闭环回到门店', vv: '是' },
+  ].map(x => `<div class="cline ${x.on ? 'yes' : 'no'}">
+      <span class="ic">${x.on ? '✓' : '·'}</span>
+      <span class="nm">${x.nm}</span>
+      <span class="vv">${x.vv}</span>
+    </div>`).join('');
+
+  // 关键分段（挑有动作或较长的段）
+  const timeline = m.timeline.filter(st => st.instruction && (st.isRb || st.isUt || st.isLt || st.isRamp || st.d > 500));
+  const shown = timeline.slice(0, 18);
+  const stepsHtml = shown.map(st => {
+    const badge = st.isRb ? '<span class="badge">环岛</span>' :
+      st.isUt ? '<span class="badge">掉头</span>' :
+      st.isRamp ? '<span class="badge">匝道</span>' :
+      st.isExp ? '<span class="badge">快速路</span>' : '';
+    const mark = (st.isRb || st.isUt || st.isRamp) ? ' mark' : '';
+    return `<div class="step${mark}">
+      <div class="t">${escapeHtml(st.instruction)}${badge}</div>
+      <div class="m">${(st.dist / 1000).toFixed(2)} km 处 · ${Math.round(st.d)} m${st.road ? ' · ' + escapeHtml(st.road) : ''}</div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="dt-head">
+      <div class="row1">
+        <h3>${c.name}</h3>
+        <button class="x" id="closeDetail">×</button>
+      </div>
+      <div class="bigscore">
+        <span class="n">${c.score}</span><span class="u">/ 100 分</span>
+        <span class="stats">${fmt1(m.dist / 1000)} km · ${mins} 分钟<br>${m.stepCount} 个路段 · ${m.roundabouts} 处环岛</span>
+      </div>
+    </div>
+    <div class="dt-body">
+      <div class="sec">
+        <h4>评分构成</h4>
+        ${bars}
+      </div>
+      <div class="sec">
+        <h4>智驾考核点覆盖</h4>
+        <div class="clist">${checks}</div>
+      </div>
+      ${(m.majorRoads && m.majorRoads.length) ? `<div class="sec">
+        <h4>沿途主要道路（按里程）</h4>
+        <div class="roadlist">${m.majorRoads.map(r =>
+          `<span class="rtag">${escapeHtml(r.name)} <b>${(r.dist / 1000).toFixed(1)}km</b></span>`).join('')}</div>
+      </div>` : ''}
+      <div class="sec">
+        <h4>分段指引（关键段）</h4>
+        <div class="steps">${stepsHtml || '<div class="empty">无有效分段</div>'}</div>
+      </div>
+    </div>
+    <div class="dt-foot">
+      <button class="btn accent" id="btnNav" title="闭环按途经点拆成多段，逐段在高德打开">高德导航分段</button>
+      <button class="btn" id="btnCopy">复制文本</button>
+      <button class="btn" id="btnPrint">打印考核卡</button>
+      <button class="btn" id="btnJson">导出 JSON</button>
+    </div>`;
+
+  box.classList.add('show');
+  $('#closeDetail').addEventListener('click', () => box.classList.remove('show'));
+  $('#btnNav').addEventListener('click', () => openNav(c));
+  $('#btnCopy').addEventListener('click', () => copyRoute(c));
+  $('#btnPrint').addEventListener('click', () => printCard(c));
+  $('#btnJson').addEventListener('click', () => exportJson(c));
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+
+/* ---------------- 导出 ---------------- */
+function routeText(c) {
+  const m = c.metrics;
+  const lines = [];
+  lines.push('【试驾路线】' + c.name);
+  lines.push('起点 / 终点：' + state.origin.name + '（' + state.origin.lng.toFixed(5) + ',' + state.origin.lat.toFixed(5) + '）');
+  lines.push('总里程 ' + fmt1(m.dist / 1000) + ' km ｜ 预计 ' + Math.round(m.time / 60) + ' 分钟 ｜ 综合评分 ' + c.score + '/100');
+  lines.push('走线质感：直线度 ' + Math.round((m.straightness || 0) * 100) + '% ｜ 大路占比 ' +
+    Math.round((m.arterialRatio || 0) * 100) + '%' +
+    ((m.smallRoadRatio || 0) >= 0.05 ? '（窄路 ' + Math.round(m.smallRoadRatio * 100) + '%）' : '') +
+    ' ｜ 拐角 ' + m.bends + ' 处');
+  lines.push('通行检查：' + (driveGateOf(m) ? '✓ 汽车可通行' : '⚠ 存在不建议通行的路段') +
+    ' ｜ 小区/园区内部路 ' + ((m.residentialDist || 0) > 0
+      ? (m.residentialRoads || []).map(r => r.name + ' ' + r.dist + 'm').join('、') || Math.round(m.residentialDist) + 'm'
+      : '0m') +
+    ' ｜ 无名路 ' + Math.round((m.unnamedRatio || 0) * 100) + '%（' + (m.junkSegs || 0) + ' 段碎段）' +
+    ' ｜ ' + ((m.uturns || 0) === 0 ? '全程零掉头 ✓' : '含掉头 ' + m.uturns + ' 次 ✗（要求零掉头）'));
+  if (m.majorRoads && m.majorRoads.length) {
+    lines.push('主要道路：' + m.majorRoads.map(r => r.name + ' ' + (r.dist / 1000).toFixed(1) + 'km').join(' · '));
+  }
+  if (c.shape) {
+    lines.push('环线形态：' + (c.fit ? (c.fit.w / 1000).toFixed(1) + '×' + (c.fit.h / 1000).toFixed(1) + ' km，长宽比 ' + c.fit.ar.toFixed(1) + ':1' : '—') +
+      ' ｜ 实际拐角 ' + m.bends + ' 处 ｜ 凸度 ' + Math.round((m.convexity || 0) * 100) + '%' + (c.cvxGate ? '（凸多边形）' : '（偏凹，仅作备选）'));
+    lines.push('途经点：' + c.waypoints.length + ' 个，均落在路线折线的凸包顶点上（压在路上，不在多边形内部）');
+  }
+  lines.push('场景覆盖：环岛 ' + m.roundabouts + ' 处 ｜ 快速路占比 ' + Math.round(m.expRatio * 100) + '% ｜ 人车混杂 ' + (c.poi == null ? '未采样' : c.poi + ' 处') + ' ｜ 城市风景 ' + (c.scenic == null ? '未采样' : c.scenic + ' 处') + ' ｜ 左转 ' + m.lefts + ' 次 ｜ 匝道 ' + m.ramps + ' 次');
+  lines.push('');
+  lines.push('分段指引：');
+  let i = 1;
+  m.timeline.forEach(st => {
+    if (!st.instruction) return;
+    if (!(st.isRb || st.isUt || st.isLt || st.isRamp || st.d > 500)) return;
+    const tag = st.isRb ? '［环岛］' : st.isUt ? '［掉头］' : st.isRamp ? '［匝道］' : st.isExp ? '［快速路］' : '';
+    lines.push((i++) + '. ' + tag + st.instruction + '（' + Math.round(st.d) + 'm）');
+  });
+  lines.push('');
+  lines.push('提示：以上为算法生成的候选路线，正式带客前建议实车跑一遍，确认施工、限行与掉头口开放情况。');
+  return lines.join('\n');
+}
+
+function copyRoute(c) {
+  const text = routeText(c);
+  const done = () => { const b = $('#btnCopy'); b.textContent = '已复制'; setTimeout(() => b.textContent = '复制文本', 1400); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta); cb();
+}
+
+function exportJson(c) {
+  const m = c.metrics;
+  const data = {
+    name: c.name,
+    origin: state.origin,
+    score: c.score,
+    breakdown: c.breakdown,
+    distance_m: Math.round(m.dist),
+    duration_s: Math.round(m.time),
+    waypoints: c.waypoints,
+    waypoints_source: 'route_convex_hull_vertices',   // 途经点取自路线凸包顶点，必然落在折线上
+    hull: c.hull || null,
+    convex_gate: !!c.cvxGate,
+    shape: c.shape ? { name: c.shape.name, edges: c.shape.edges, ratio: c.shape.ratio, anchor: c.shape.anchor } : null,
+    measured_shape: c.fit ? { long_side_m: c.fit.w, short_side_m: c.fit.h, aspect: c.fit.ar, mean_edge_m: c.fit.meanEdge } : null,
+    coverage: {
+      roundabouts: m.roundabouts, uturns: m.uturns, lefts: m.lefts,
+      ramps: m.ramps, expressway_ratio: +m.expRatio.toFixed(3),
+      poi_mixed: c.poi, poi_scenic: c.scenic,
+      bends: m.bends, waypoint_count: c.waypoints ? c.waypoints.length : 0,
+      convexity: +(m.convexity || 0).toFixed(3), reflex_corners: m.reflex || 0,
+      straightness: +(m.straightness || 0).toFixed(3),
+      arterial_ratio: +(m.arterialRatio || 0).toFixed(3),
+      small_road_ratio: +(m.smallRoadRatio || 0).toFixed(3),
+      major_roads: (m.majorRoads || []).map(r => ({ name: r.name, dist_m: r.dist })),
+      // 可通行性：汽车真的开得过去吗
+      drivable: driveGateOf(m),
+      no_uturn: (m.uturns || 0) === 0,          // 零掉头是硬性要求
+      residential_road_m: Math.round(m.residentialDist || 0),
+      residential_roads: (m.residentialRoads || []).map(r => ({ name: r.name, dist_m: r.dist })),
+      unnamed_road_m: Math.round(m.unnamedDist || 0),
+      unnamed_ratio: +(m.unnamedRatio || 0).toFixed(3),
+      junk_segments: m.junkSegs || 0,
+      junk_segment_m: Math.round(m.junkDist || 0),
+      via_stops: m.viaStops || 0,
+      waypoints_on_path_m: 0,
+    },
+    steps: m.timeline.filter(s => s.instruction).map(s => ({
+      instruction: s.instruction, road: s.road,
+      distance_m: Math.round(s.d), at_m: Math.round(s.dist),
+    })),
+    polyline: m.fullPath.map(p => [+p.lng.toFixed(6), +p.lat.toFixed(6)]),
+    generated_at: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '试驾路线_' + c.name.replace(/[·\s]/g, '_') + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+/* ---------------- 高德导航：按途经点拆段 ----------------
+ * 高德 URI 接口的硬限制（官方文档写明）：
+ *   1) 只支持「起点 + 最多 1 个途经点 via + 终点」；
+ *   2) 起点与终点相同时，浏览器版 ditu.amap.com/dir 根本算不出路线 —— 打开后只剩
+ *      一张空地图，这就是「高德路线分享显示不出来」的真正原因（不是 Key 的问题）。
+ * 闭环环线塞不进一个链接，所以按途经点切成 N 段，每段都是正常的两点导航。 */
+function navUrl(from, to) {
+  return 'https://uri.amap.com/navigation?from=' +
+    from.lng.toFixed(6) + ',' + from.lat.toFixed(6) + ',' + encodeURIComponent(from.name || '起点') +
+    '&to=' + to.lng.toFixed(6) + ',' + to.lat.toFixed(6) + ',' + encodeURIComponent(to.name || '终点') +
+    '&mode=car&policy=1&src=testdrive&coordinate=gaode&callnative=1';
+}
+
+function buildLegs(c) {
+  const o = state.origin;
+  const oName = o.name || '门店';
+  const path = (c.metrics && c.metrics.fullPath) || [];
+  const stops = [{ lng: o.lng, lat: o.lat, name: oName }]
+    .concat((c.waypoints || []).map((w, i) => ({ lng: w.lng, lat: w.lat, name: '途经点 ' + (i + 1) })))
+    .concat([{ lng: o.lng, lat: o.lat, name: oName + '（回到起点）' }]);
+
+  // 累计里程：路径是闭环，起点在数组首尾各出现一次。所以沿行车方向「只向前找」最近点，
+  // 否则最后一段会被吸到 index 0，里程直接算成 0。
+  const cum = [0];
+  for (let i = 1; i < path.length; i++) {
+    cum[i] = cum[i - 1] + Math.hypot(
+      (path[i].lng - path[i - 1].lng) * 96000,
+      (path[i].lat - path[i - 1].lat) * 111000);
+  }
+  let cursor = 0;
+  const idx = stops.map((s) => {
+    let bi = cursor, bd = Infinity;
+    for (let i = cursor; i < path.length; i++) {
+      const d = Math.pow((path[i].lng - s.lng) * 96000, 2) + Math.pow((path[i].lat - s.lat) * 111000, 2);
+      if (d < bd) { bd = d; bi = i; }
+    }
+    cursor = bi;
+    return bi;
+  });
+
+  const legs = [];
+  for (let i = 1; i < stops.length; i++) {
+    legs.push({
+      from: stops[i - 1], to: stops[i],
+      dist: Math.max(0, cum[idx[i]] - cum[idx[i - 1]]),
+    });
+  }
+  return legs;
+}
+
+function openNav(c) {
+  const legs = buildLegs(c);
+  if (!legs.length) return;
+  const total = legs.reduce((a, l) => a + l.dist, 0);
+  const rows = legs.map((l, i) => `<div class="nseg">
+      <span class="nn">${i + 1}</span>
+      <span class="nr"><b>${escapeHtml(l.from.name)}</b> → <b>${escapeHtml(l.to.name)}</b><i>${fmt1(l.dist / 1000)} km</i></span>
+      <a class="btn accent" href="${navUrl(l.from, l.to)}" target="_blank" rel="noopener">打开</a>
+    </div>`).join('');
+
+  $('#navCard').innerHTML = `
+    <div class="nhead">
+      <h3>高德导航 · 拆成 ${legs.length} 段</h3>
+      <button class="x" id="navClose" title="关闭">✕</button>
+    </div>
+    <div class="nbody">
+      <div class="ntip">
+        高德的网页导航只接受「起点 + 1 个途经点 + 终点」，而且<b>起点和终点相同时算不出路线</b>
+        —— 链接打得开，但页面只剩一张空地图。闭环没法塞进一个链接，所以按途经点拆成
+        ${legs.length} 段，合计 ${fmt1(total / 1000)} km。手机上点「打开」会直接进高德 App。
+        每段都是高德重新规划的，个别路段可能和左侧红线略有出入。
+      </div>
+      ${rows}
+    </div>
+    <div class="nfoot">
+      <button class="btn" id="navCopyAll">复制全部分段</button>
+      <button class="btn accent" id="navGoFirst">从第 1 段开始</button>
+    </div>`;
+
+  const modal = $('#navModal');
+  modal.classList.add('show');
+  const close = () => modal.classList.remove('show');
+  $('#navClose').addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  $('#navGoFirst').addEventListener('click', () => window.open(navUrl(legs[0].from, legs[0].to), '_blank'));
+  $('#navCopyAll').addEventListener('click', () => {
+    const text = ['【' + c.name + '】高德导航分段（共 ' + legs.length + ' 段，合计 ' + fmt1(total / 1000) + ' km）']
+      .concat(legs.map((l, i) => (i + 1) + '. ' + l.from.name + ' → ' + l.to.name +
+        '（' + fmt1(l.dist / 1000) + ' km）\n   ' + navUrl(l.from, l.to)))
+      .join('\n');
+    const btn = $('#navCopyAll');
+    const done = () => { btn.textContent = '已复制'; setTimeout(() => { btn.textContent = '复制全部分段'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else fallbackCopy(text, done);
+  });
+}
+
+function printCard(c) {
+  const m = c.metrics;
+  const rows = m.timeline.filter(st => st.instruction && (st.isRb || st.isUt || st.isLt || st.isRamp || st.d > 400));
+  const tb = rows.map((st, i) => `<tr>
+      <td class="pn">${i + 1}</td>
+      <td>${escapeHtml(st.instruction)}${st.isRb ? ' ［环岛］' : st.isUt ? ' ［掉头］' : st.isRamp ? ' ［匝道］' : ''}</td>
+      <td style="width:64px;color:#666">${Math.round(st.d)}m</td>
+      <td style="width:64px;color:#666">${(st.dist / 1000).toFixed(2)}km</td>
+    </tr>`).join('');
+
+  const chk = [
+    ['汽车可通行', driveGateOf(m) ? '✓ 是' : '⚠ 含不建议通行路段'],
+    ['小区/园区内部路', Math.round(m.residentialDist || 0) + 'm'],
+    ['无名路占比', Math.round((m.unnamedRatio || 0) * 100) + '%（' + (m.junkSegs || 0) + ' 段碎段）'],
+    ['全程不掉头', (m.uturns || 0) === 0 ? '✓ 0 次' : '✗ 含 ' + m.uturns + ' 次'],
+    ['走直线（少绕路）', '直线度 ' + Math.round((m.straightness || 0) * 100) + '%'],
+    ['大路 / 宽敞路', '大路 ' + Math.round((m.arterialRatio || 0) * 100) + '%' + ((m.smallRoadRatio || 0) >= 0.05 ? '（窄路 ' + Math.round(m.smallRoadRatio * 100) + '%）' : '')],
+    ['环线形态', (c.fit ? (c.fit.w / 1000).toFixed(1) + '×' + (c.fit.h / 1000).toFixed(1) + ' km / ' + c.fit.ar.toFixed(1) + ':1' : '—')],
+    ['凸多边形', '凸度 ' + Math.round((m.convexity || 0) * 100) + '%' + (m.reflex ? ' · 凹角 ' + m.reflex : '') + (c.cvxGate ? '' : '（备选）')],
+    ['最少拐角', m.bends + ' 个'],
+    ['途经点在红线上', c.waypoints.length + ' 个（凸包顶点）'],
+    ['环岛通行', m.roundabouts + ' 处'],
+    ['快速路/高架', Math.round(m.expRatio * 100) + '%'],
+    ['人车混杂（适中）', c.poi == null ? '未采样' : c.poi + ' 处' + (c.poi < MIX_LOW ? '·偏冷清' : c.poi > MIX_HIGH ? '·偏拥挤' : '·适中')],
+    ['城市风景', c.scenic == null ? '未采样' : c.scenic + ' 处'],
+    ['无保护左转', m.lefts + ' 次'],
+    ['匝道汇入', m.ramps + ' 次'],
+  ].map(x => `<span>□ ${x[0]}：${x[1]}</span>`).join('');
+
+  $('#printArea').innerHTML = `<div class="pcard">
+    <h1>试驾路线考核卡 · ${escapeHtml(c.name)}</h1>
+    <div class="pmeta">门店：${escapeHtml(state.origin.name)} ｜ 闭环起终点 ｜ 综合评分 ${c.score}/100 ｜ 生成时间 ${new Date().toLocaleString('zh-CN')}</div>
+    <div class="pstats">
+      <div><b>${fmt1(m.dist / 1000)}</b>总里程 km</div>
+      <div><b>${Math.round(m.time / 60)}</b>预计分钟</div>
+      <div><b>${m.roundabouts}</b>环岛</div>
+      <div><b>${Math.round(m.expRatio * 100)}%</b>快速路占比</div>
+      <div><b>${m.lefts}</b>左转</div>
+    </div>
+    <div style="font-size:11px;color:#555;margin-bottom:5px">智驾场景逐项打勾（销售顾问带客时使用）</div>
+    <div class="pchk">${chk}</div>
+    <table>
+      <thead><tr><th>#</th><th>导航指令</th><th>段长</th><th>累计</th></tr></thead>
+      <tbody>${tb}</tbody>
+    </table>
+    <div class="pfoot">本卡片由「试驾路线智能设计器」基于高德地图路网自动生成，仅供门店内部试驾组织使用；实际带客前请确认道路施工、临时管制与掉头口开放情况。</div>
+  </div>`;
+  window.print();
+}
+
+/* ---------------- 启动 ---------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.parent === window || typeof window.parent.getRouteMapConfig !== 'function') {
+    location.replace(new URL('../../?tool=route', location.href));
+    return;
+  }
+  initUI();
+  window.addEventListener('resize', () => { if (state.map) state.map.resize(); });
+});
+</script>
+</body>
+</html>

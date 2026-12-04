@@ -41,6 +41,17 @@ body.side-collapsed .sidebar{transform:translateX(-100%)}
 .nav-item.active{background:var(--primary-soft);color:var(--primary)}
 .nav-item i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .nav-item .cnt{margin-left:auto;font-size:11px;color:var(--text-light);font-weight:500}
+.sales-tools{margin:0 10px;padding:10px 0;border-top:1px solid var(--border);flex:none}
+.sales-tools h2{margin:0 12px 4px;font-size:12px;color:var(--text-muted)}
+.sales-tools .nav-item{width:100%}
+.sales-tools .nav-item i{background:#0d9488}
+.sales-tools .nav-item::after{content:"›";margin-left:auto;color:var(--text-light)}
+.route-dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:var(--surface);color:var(--text)}
+.route-dialog[open]{display:flex;flex-direction:column}
+.route-dialog header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 14px;border-bottom:1px solid var(--border)}
+.route-dialog h2{font-size:15px}
+.route-dialog a{margin-left:auto;color:var(--primary);font-size:13px}
+.route-dialog iframe{width:100%;flex:1;min-height:0;border:0}
 .side-ft{margin-top:auto;padding:12px 15px;border-top:1px solid var(--border);font-size:11px;color:var(--text-light);line-height:1.6}
 .side-open{position:fixed;left:12px;top:15px;z-index:81;display:none;width:36px;height:36px;background:var(--surface);box-shadow:var(--shadow)}
 body.side-collapsed .side-open{display:inline-flex}
@@ -341,15 +352,27 @@ body.theme-dark .head-label b,body.theme-dark .m-name{color:var(--text)!importan
 <aside data-page-node-id="kGdFKRhA4WN4NikmtOqhQU" class="sidebar" id="sidebar">
   <div data-page-node-id="Jb09qHOeOH6BUH27BrwnCm" class="side-hd"><b data-page-node-id="p7trG3nWYO6knEvTwRP4Bx" data-i18n="培训管道目录">管道目录</b><div data-page-node-id="0QsWJYUi2AVIYz6iE5NOZ6" class="side-actions"><button data-page-node-id="55PXb2WnESeS1XWnmPD68k" class="side-toggle" id="settingsBtn" title="设置" data-i18n-title="设置">⚙</button><button data-page-node-id="Y6IMpyIH4xfmQCtELnxqDj" class="side-toggle" id="sideToggle" title="收起目录" data-i18n-title="收起目录">‹</button></div></div>
   <nav data-page-node-id="bn4j1aFYoCPunIY0aGEi5y" class="side-nav" id="sideNav"></nav>
+  <section class="sales-tools" aria-labelledby="salesToolsTitle">
+    <h2 id="salesToolsTitle" data-i18n="销售工具助手">销售工具助手</h2>
+    <button class="nav-item" type="button" id="routeToolBtn" aria-haspopup="dialog" aria-controls="routeDialog"><i aria-hidden="true"></i><span data-i18n="试乘试驾路线工具">试乘试驾路线工具</span></button>
+  </section>
   <div data-page-node-id="Re0WNZdgIaKNUnk8iDI9MQ" class="side-ft"><button data-page-node-id="4sYb4vA0e7bAjyrXqTjCph" class="nav-item" id="settingsNavBtn"><i data-page-node-id="gdMSauRNXh8FfrAnMTdHn1" style="background:#64748b"></i><span data-page-node-id="EWpF637aoBiVx0X97GxoZe" data-i18n="设置">设置</span></button></div>
 </aside>
+<dialog class="route-dialog" id="routeDialog" aria-labelledby="routeToolTitle">
+  <header>
+    <form method="dialog"><button class="btn" autofocus><span aria-hidden="true">‹</span> <span data-i18n="返回工作台">返回工作台</span></button></form>
+    <h2 id="routeToolTitle" data-i18n="试乘试驾路线工具">试乘试驾路线工具</h2>
+    <a id="routeToolLink" href="?tool=route" target="_blank" rel="noopener" data-i18n="在新标签页打开">在新标签页打开</a>
+  </header>
+  <iframe id="routeToolFrame" title="试乘试驾路线工具" data-i18n-title="试乘试驾路线工具"></iframe>
+</dialog>
 <button data-page-node-id="wTffQeXJKHXR4dAjV6lqd5" class="side-open" id="sideOpen" title="展开目录">≡</button>
 
 <div data-page-node-id="rFnO3lu1FrdKV6WEly5ngw" class="topbar" style="box-sizing:border-box;margin:0;padding:15px 26px 12px;background:#f4f6fa;border-bottom:0;position:sticky;top:0;z-index:50;box-shadow:none">
   <div data-page-node-id="tb7VRusrVUvnpYtRzXdE8v" class="title-row" style="box-sizing:border-box;margin:0;padding:0;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
     <div data-page-node-id="XWB0QyZwx0UkrA064WYDS2" class="brand-title" style="box-sizing:border-box;margin:0;padding:0;display:flex;align-items:center;gap:12px">
       <div data-page-node-id="8iIqrD2tJpaW854Zdal9M2" style="box-sizing:border-box;margin:0;padding:0">
-        <h1 data-page-node-id="lid4yZsWB4qU2V9CVqfjm0" id="pageTitle" style="box-sizing:border-box;margin:0;padding:0;font-size:28px;font-weight:700;letter-spacing:.3px">综合营销赋能培训管道看板</h1>
+        <h1 data-page-node-id="lid4yZsWB4qU2V9CVqfjm0" id="pageTitle" style="box-sizing:border-box;margin:0;padding:0;font-size:clamp(18px,2vw,21px);font-weight:700;letter-spacing:.3px">综合营销赋能培训管道看板</h1>
         <div data-page-node-id="pCJmL0WnbcXLgk9mbVr9uP" class="view-info" id="viewInfo"></div>
       </div>
     </div>
@@ -674,6 +697,7 @@ const DEFAULT_PREFS={bg:'#f4f6fa',accent:'#2563eb',lang:'zh',font:'normal'};
 const BG_PRESETS=[{label:'浅灰',color:'#f4f6fa'},{label:'纯白',color:'#ffffff'},{label:'米白',color:'#faf7f0'},{label:'淡蓝',color:'#eef4ff'},{label:'淡绿',color:'#eefaf3'},{label:'深夜',color:'#0f172a'}];
 const ACCENT_PRESETS=[{label:'蓝',color:'#2563eb'},{label:'青',color:'#0d9488'},{label:'紫',color:'#7c3aed'},{label:'橙',color:'#ea580c'},{label:'绿',color:'#16a34a'},{label:'红',color:'#dc2626'}];
 const I18N_EN={
+  '销售工具助手':'Sales Tools','试乘试驾路线工具':'Test Drive Route Planner','返回工作台':'Back to workspace','在新标签页打开':'Open in new tab',
   '培训管道目录':'Training Pipeline','收起目录':'Collapse sidebar','展开目录':'Expand sidebar','设置':'Settings','主页':'Home',
   '综合营销赋能培训管道':'Integrated Marketing Training Pipeline',' · 培训管道':' · Training Pipeline',
   '按品牌车型 SOP 生成':'Generate by Brand / Model SOP','手动添加滑块':'Add Event','编辑滑块':'Edit Event','车型管理':'Model Manager',
@@ -992,6 +1016,29 @@ const CLOUD_FUNCTION_URL=DEFAULT_SUPABASE_CONFIG.url+'/functions/v1/workbench';
 const CLOUD_TOKEN_KEY='training_swimlane_shared_access_v1';
 const CLOUD_BACKUP_PREFIX='training_swimlane_v4_preshared_';
 const cloud={token:null,revision:null,ready:false,blocked:false,saveTimer:null,writeQueue:Promise.resolve()};
+let sharedMapConfig=null;
+function getRouteMapConfig(){
+  if(!cloud.ready || document.getElementById('accessGate').classList.contains('show'))throw new Error('请先进入工作台。');
+  return sharedMapConfig;
+}
+// Seed once from a verified session. Merge only this setting into the latest server data.
+async function shareRouteMapConfig(jsKey,secCode){
+  if(!/^[a-f0-9]{32}$/i.test(jsKey)||!/^[a-f0-9]{32}$/i.test(secCode))throw new Error('请检查两项高德配置，均应为 32 位。');
+  const saveConfig=async()=>{
+    if(getRouteMapConfig())return sharedMapConfig;
+    const latest=await cloudRequest('read');
+    if(Number(latest.revision)!==cloud.revision)throw new Error('工作台已有更新，请刷新后重试。');
+    if(latest.data.routeMapConfig)return sharedMapConfig=latest.data.routeMapConfig;
+    const config={jsKey,secCode};
+    const result=await cloudRequest('save',{data:{...latest.data,routeMapConfig:config},revision:latest.revision});
+    cloud.revision=Number(result.revision);
+    sharedMapConfig=config;
+    return config;
+  };
+  const result=cloud.writeQueue.then(saveConfig);
+  cloud.writeQueue=result.catch(()=>{});
+  return result;
+}
 function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
 function setAccessStatus(text){const el=document.getElementById('accessStatus');if(el)el.textContent=text;}
 function storedAccessToken(){try{return sessionStorage.getItem(CLOUD_TOKEN_KEY);}catch(e){return null;}}
@@ -1019,7 +1066,15 @@ async function cloudRequest(action,payload={},token=cloud.token){
   if(!response.ok){const error=new Error(body.error||('共享储存请求失败（HTTP '+response.status+'）'));error.status=response.status;error.body=body;throw error;}
   return body;
 }
-function showAccessGate(show=true){document.getElementById('accessGate').classList.toggle('show',show);}
+function showAccessGate(show=true){
+  if(show){
+    sharedMapConfig=null;
+    const dialog=document.getElementById('routeDialog');
+    if(dialog.open)dialog.close();
+    document.getElementById('routeToolFrame').removeAttribute('src');
+  }
+  document.getElementById('accessGate').classList.toggle('show',show);
+}
 async function loadAccessQuestion(){
   const questionEl=document.getElementById('accessQuestion'),answerEl=document.getElementById('accessAnswer'),retryBtn=document.getElementById('retryAccessBtn');
   questionEl.textContent='正在连接验证服务…';answerEl.disabled=true;retryBtn.hidden=true;setAccessStatus('');
@@ -1031,11 +1086,13 @@ async function loadSharedSnapshot(token){
   const result=await cloudRequest('read',{},token);
   if(!Number.isInteger(Number(result.revision))||!result.data||!Array.isArray(result.data.events))throw new Error('共享数据格式不正确');
   backupLocalBeforeCloud();
+  sharedMapConfig=result.data.routeMapConfig||null;
   applySnapshot(result.data);
   try{localStorage.setItem(STORE_KEY,JSON.stringify(stateSnapshot()));}catch(e){console.warn('无法缓存共享工作台数据',e);}
   cloud.revision=Number(result.revision);cloud.ready=true;cloud.blocked=false;refreshCloudButton();
   setCloudStatus('共享储存已连接，当前版本 '+cloud.revision+'。本机修改会自动保存。');
   showAccessGate(false);setAccessStatus('');
+  if(new URLSearchParams(location.search).get('tool')==='route')document.getElementById('routeToolBtn').click();
 }
 async function verifyAccess(event){
   event.preventDefault();const button=document.getElementById('verifyAccessBtn'),answer=document.getElementById('accessAnswer').value.trim();
@@ -1054,7 +1111,7 @@ function scheduleCloudSave(data){
 async function writeCloudSnapshot(data){
   if(!cloud.ready||cloud.blocked)return;
   setCloudStatus('正在保存共享数据…');
-  try{const result=await cloudRequest('save',{data,revision:cloud.revision});cloud.revision=Number(result.revision);setCloudStatus('已同步到云端 · '+new Date().toLocaleTimeString());refreshCloudButton();}
+  try{const result=await cloudRequest('save',{data:sharedMapConfig?{...data,routeMapConfig:sharedMapConfig}:data,revision:cloud.revision});cloud.revision=Number(result.revision);setCloudStatus('已同步到云端 · '+new Date().toLocaleTimeString());refreshCloudButton();}
   catch(e){if(e.status===409){cloud.ready=false;cloud.blocked=true;backupLocalBeforeCloud();setCloudStatus('其他人刚刚保存了新版本。当前本机改动已留在浏览器，请先导出需要保留的内容，再刷新页面载入云端最新版。');toast('检测到其他人同时更新，已阻止覆盖云端数据');}
     else if(e.status===401){cloud.ready=false;cloud.token=null;clearStoredAccessToken();setCloudStatus('访问凭证已过期，请重新验证答案。');showAccessGate(true);await loadAccessQuestion();}
     else setCloudStatus('云端保存失败：'+e.message+'。本机数据仍然保留。');}
@@ -1178,6 +1235,12 @@ function initSidebar(){
   };
   document.getElementById('sideToggle').onclick=toggle;
   document.getElementById('sideOpen').onclick=toggle;
+  document.getElementById('routeToolBtn').addEventListener('click',()=>{
+    if(document.getElementById('accessGate').classList.contains('show'))return;
+    document.getElementById('routeDialog').showModal();
+    const frame=document.getElementById('routeToolFrame');
+    if(!frame.hasAttribute('src'))frame.src='./tools/test-drive-route/index.html';
+  });
   document.getElementById('sideNav').addEventListener('click',e=>{
     const btn=e.target.closest('.nav-item');if(btn)setView(btn.dataset.view);
   });
